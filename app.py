@@ -21,21 +21,34 @@ def get_own_recipe(recipe_id):
     return recipe
 
 def read_recipe_form():
-    """Lukee ja tarkistaa reseptilomakkeen. Palauttaa (arvot, virheviesti)."""
+    """Lukee ja tarkistaa reseptilomakkeen. Palauttaa (arvot, filled, virheviesti)."""
     name = request.form["dish_name"].strip()
     dish_type = request.form.get("dish_type")
-    diet = ", ".join(d for d in request.form.getlist("diet") if d in recipes.DIETS)
-    ingredients = request.form["ingredients"]
-    comment = request.form["comment"]
+    diets = [d for d in request.form.getlist("diet") if d in recipes.DIETS]
+    ingredients = request.form["ingredients"].strip()
+    comment = request.form["comment"].strip()
     grade = request.form.get("grade")
 
-    if not name or not dish_type or not grade:
-        return None, "Täytä vähintään nimi, ruokalaji ja arvosana"
+    filled = {"dish_name": name, "dish_type": dish_type, "diet": diets,
+              "ingredients": ingredients, "comment": comment, "grade": grade}
+
+    if not name:
+        return None, filled, "VIRHE: reseptin nimi puuttuu"
+    if len(name) > 100:
+        return None, filled, "VIRHE: reseptin nimi saa olla enintään 100 merkkiä"
     if dish_type not in recipes.DISH_TYPES:
-        abort(400)
+        return None, filled, "VIRHE: valitse ruokalaji"
+    if not ingredients:
+        return None, filled, "VIRHE: ainesosat puuttuvat"
+    if len(ingredients) > 2000:
+        return None, filled, "VIRHE: ainesosat saavat olla enintään 2000 merkkiä"
+    if len(comment) > 2000:
+        return None, filled, "VIRHE: kommentti saa olla enintään 2000 merkkiä"
     if grade not in ("1", "2", "3", "4", "5"):
-        abort(400)
-    return (name, dish_type, diet, ingredients, comment, int(grade)), None
+        return None, filled, "VIRHE: valitse arvosana"
+
+    values = (name, dish_type, ", ".join(diets), ingredients, comment, int(grade))
+    return values, filled, None
 
 @app.route("/")
 def index():
@@ -128,14 +141,15 @@ def show_recipe(recipe_id):
 @app.route("/add_recipe")
 def add_recipe():
     require_login()
-    return render_template("add_recipe.html")
+    return render_template("add_recipe.html", filled={})
 
 @app.route("/send", methods=["POST"])
 def send():
     require_login()
-    values, error = read_recipe_form()
+    values, filled, error = read_recipe_form()
     if error:
-        return error
+        flash(error)
+        return render_template("add_recipe.html", filled=filled)
     recipe_id = recipes.add_recipe(session["user_id"], *values)
     return redirect("/recipe/" + str(recipe_id))
 
@@ -143,11 +157,15 @@ def send():
 def edit_recipe(recipe_id):
     recipe = get_own_recipe(recipe_id)
     if request.method == "GET":
-        return render_template("edit_recipe.html", recipe=recipe)
+        filled = {"dish_name": recipe["name"], "dish_type": recipe["dish_type"],
+                  "diet": recipe["diet"].split(", "), "ingredients": recipe["ingredients"],
+                  "comment": recipe["comment"], "grade": str(recipe["grade"])}
+        return render_template("edit_recipe.html", recipe=recipe, filled=filled)
 
-    values, error = read_recipe_form()
+    values, filled, error = read_recipe_form()
     if error:
-        return error
+        flash(error)
+        return render_template("edit_recipe.html", recipe=recipe, filled=filled)
     recipes.update_recipe(recipe_id, *values)
     return redirect("/recipe/" + str(recipe_id))
 
