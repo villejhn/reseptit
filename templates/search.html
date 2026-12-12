@@ -53,6 +53,14 @@
       {% endfor %}
     </p>
 
+    <p>Käyttäjien arvosana:
+      {% if recipe["rating_count"] %}
+        {{ "%.1f"|format(recipe["avg_rating"]) }}/5 ({{ recipe["rating_count"] }})
+      {% else %}
+        ei vielä arvosteluja
+      {% endif %}
+    </p>
+
     <p>
       Kommentissa esiintyy: <br />
       <input type="text" name="comment" value="{{ comment }}" />

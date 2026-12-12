@@ -21,7 +21,8 @@
       {% for recipe in recipes %}
         <li>
           <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
-          ({{ recipe["dish_type"] }}, arvosana {{ recipe["grade"] }}/5)
+          ({{ recipe["dish_type"] }}, tekijä {{ recipe["grade"] }}/5,
+              {% if recipe["rating_count"] %}käyttäjät {{ "%.1f"|format(recipe["avg_rating"]) }}/5{% else %}ei arvosteluja{% endif %})
           – <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a>
         </li>
       {% else %}

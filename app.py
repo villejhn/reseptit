@@ -1,5 +1,6 @@
 import sqlite3
 from flask import Flask, redirect, render_template, request, session, abort, flash
+from datetime import datetime
 import config
 import users
 import recipes
@@ -49,6 +50,20 @@ def read_recipe_form():
 
     values = (name, dish_type, ", ".join(diets), ingredients, comment, int(grade))
     return values, filled, None
+
+def age_text(days):
+    if days < 1:
+        return "alle vuorokausi"
+    years = days // 365
+    months = (days % 365) // 30
+    parts = []
+    if years:
+        parts.append(f"{years} v")
+    if months:
+        parts.append(f"{months} kk")
+    if not years:
+        parts.append(f"{days % 30 if months else days} pv")
+    return " ".join(parts)
 
 @app.route("/")
 def index():
@@ -104,11 +119,36 @@ def show_user(user_id):
         abort(404)
 
     user_recipes = recipes.get_recipes_by_user(user_id)
-    by_type = {}
-    for dish_type in recipes.DISH_TYPES:
-        by_type[dish_type] = [r for r in user_recipes if r["dish_type"] == dish_type]
+    total = len(user_recipes)
 
-    return render_template("user.html", user=user, count=len(user_recipes), by_type=by_type)
+    all_rated = [r for r in user_recipes if r["rating_count"]]
+    all_votes = sum(r["rating_count"] for r in all_rated)
+    overall_avg = round(sum(r["avg_rating"] * r["rating_count"] for r in all_rated) / all_votes, 1) if all_votes else None
+
+    stats = []
+    for dish_type in recipes.DISH_TYPES:
+        items = [r for r in user_recipes if r["dish_type"] == dish_type]
+        count = len(items)
+        rated = [r for r in items if r["rating_count"]]          # items, ei user_recipes
+        votes = sum(r["rating_count"] for r in rated)            # rated, ei all_rated
+        stats.append({
+            "dish_type": dish_type,
+            "items": items,
+            "count": count,
+            "percent": round(100 * count / total) if total else 0,
+            "average": round(sum(r["grade"] for r in items) / count, 1) if count else None,
+            "best": max(items, key=lambda r: r["grade"]) if count else None,
+            "votes": votes,
+            "community_avg": (round(sum(r["avg_rating"] * r["rating_count"] for r in rated) / votes, 1)
+                            if votes else None),
+            "community_best": max(rated, key=lambda r: r["avg_rating"]) if rated else None,
+        })
+
+    created = datetime.strptime(user["created_at"], "%Y-%m-%d %H:%M:%S").strftime("%d.%m.%Y")
+
+    return render_template("user.html", user=user, total=total, stats=stats,
+                        created=created, age=age_text(user["age_days"]),
+                        overall_avg=overall_avg, all_votes=all_votes)
 
 @app.route("/recipes")
 def recipes_page():
@@ -136,7 +176,30 @@ def show_recipe(recipe_id):
     if not recipe:
         abort(404)
     comments = recipes.get_comments(recipe_id)
-    return render_template("recipe.html", recipe=recipe, comments=comments)
+    summary = recipes.get_rating_summary(recipe_id)
+    my_rating = None
+    if "user_id" in session:
+        my_rating = recipes.get_user_rating(recipe_id, session["user_id"])
+    return render_template("recipe.html", recipe=recipe, comments=comments,
+                           summary=summary, my_rating=my_rating)
+
+@app.route("/rate/<int:recipe_id>", methods=["POST"])
+def rate_recipe(recipe_id):
+    require_login()
+    recipe = recipes.get_recipe(recipe_id)
+    if not recipe:
+        abort(404)
+    if recipe["user_id"] == session["user_id"]:
+        abort(403)
+
+    grade = request.form.get("grade")
+    if grade not in ("1", "2", "3", "4", "5"):
+        flash("VIRHE: valitse arvosana")
+        return redirect("/recipe/" + str(recipe_id))
+
+    recipes.set_rating(recipe_id, session["user_id"], int(grade))
+    flash("Arvosana tallennettu")
+    return redirect("/recipe/" + str(recipe_id))
 
 @app.route("/add_recipe")
 def add_recipe():

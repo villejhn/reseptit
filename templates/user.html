@@ -14,16 +14,57 @@
         {% endif %}
     </p>
 
-    <h1>Käyttäjä: {{ user["username"] }}</h1>
-    <p>Julkaisemia reseptejä: {{ count }}</p>
+    <h1>{{ user["username"] }}</h1>
+    <p>Liittynyt: {{ created }}</p>
+    <p>Julkaistuja reseptejä yhteensä: {{ total }}</p>
+    <p>Muiden käyttäjien antama keskiarvo:
+    {% if overall_avg is not none %}{{ overall_avg }}/5 ({{ all_votes }} arvostelua){% else %}ei vielä arvosteluja{% endif %}
+    </p>
 
-    {% for dish_type, items in by_type.items() %}
-        <h2>{{ dish_type }} ({{ items | length }})</h2>
+    {% if total %}
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>Ruokalaji</th>
+            <th>Reseptejä</th>
+            <th>Osuus</th>
+            <th>Tekijän arvosanojen keskiarvo</th>
+            <th>Tekijän suosikki</th>
+            <th>Käyttäjien keskiarvo</th>
+            <th>Käyttäjien suosikki</th>
+        </tr>
+        {% for s in stats %}
+        <tr>
+            <td>{{ s["dish_type"] }}</td>
+            <td>{{ s["count"] }}</td>
+            <td>{{ s["percent"] }} %</td>
+            <td>{% if s["average"] is not none %}{{ s["average"] }}/5{% else %}-{% endif %}</td>
+            <td>
+                {% if s["best"] %}
+                    <a href="/recipe/{{ s['best']['id'] }}">{{ s["best"]["name"] }}</a>
+                    ({{ s["best"]["grade"] }}/5)
+                {% else %}-{% endif %}
+            </td>
+            <td>
+                {% if s["community_avg"] is not none %}{{ s["community_avg"] }}/5 ({{ s["votes"] }}){% else %}-{% endif %}
+            </td>
+            <td>
+                {% if s["community_best"] %}
+                    <a href="/recipe/{{ s['community_best']['id'] }}">{{ s["community_best"]["name"] }}</a>
+                    ({{ "%.1f"|format(s["community_best"]["avg_rating"]) }}/5)
+                {% else %}-{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {% for s in stats %}
+        <h2>{{ s["dish_type"] }} ({{ s["count"] }})</h2>
         <ul>
-            {% for recipe in items %}
+            {% for recipe in s["items"] %}
                 <li>
                     <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
-                    (arvosana {{ recipe["grade"] }}/5)
+                    (tekijä {{ recipe["grade"] }}/5{% if recipe["rating_count"] %}, käyttäjät {{ "%.1f"|format(recipe["avg_rating"]) }}/5{% endif %})
                 </li>
             {% else %}
                 <li>Ei reseptejä.</li>

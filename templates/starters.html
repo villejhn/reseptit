@@ -27,6 +27,13 @@
                 <p>Ainesosat: {{ recipe["ingredients"] }}</p>
                 <p>Kommentti: {{ recipe["comment"] }}</p>
                 <p>Arvosana: {{ recipe["grade"] }}/5</p>
+                <p>Käyttäjien arvosana:
+                  {% if recipe["rating_count"] %}
+                    {{ "%.1f"|format(recipe["avg_rating"]) }}/5 ({{ recipe["rating_count"] }})
+                  {% else %}
+                    ei vielä arvosteluja
+                  {% endif %}
+                </p>
                 {% if session["user_id"] == recipe["user_id"] %}
                     <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
                     <form action="/delete_recipe/{{ recipe['id'] }}" method="post" style="display: inline"

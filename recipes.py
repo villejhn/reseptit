@@ -4,7 +4,9 @@ DISH_TYPES = ("Alkuruoka", "Pääruoka", "Jälkiruoka")
 DIETS = ("Gluteeniton", "Laktoositon", "Vegaaninen")
 
 BASE_SELECT = ("SELECT r.id, r.user_id, r.name, r.dish_type, r.diet, r.ingredients, "
-               "r.comment, r.grade, u.username "
+               "r.comment, r.grade, u.username, "
+               "(SELECT AVG(grade) FROM ratings WHERE recipe_id = r.id) AS avg_rating, "
+               "(SELECT COUNT(*) FROM ratings WHERE recipe_id = r.id) AS rating_count "
                "FROM recipe r JOIN users u ON u.id = r.user_id")
 
 def add_recipe(user_id, name, dish_type, diet, ingredients, comment, grade):
@@ -61,6 +63,23 @@ def search_recipes(name="", author="", comment="", dish_types=(), diets=(), grad
 
     sql += " ORDER BY r.name"
     return db.query(sql, params)
+
+def get_rating_summary(recipe_id):
+    row = db.query("SELECT AVG(grade) AS average, COUNT(*) AS count "
+                   "FROM ratings WHERE recipe_id = ?", [recipe_id])[0]
+    average = round(row["average"], 1) if row["average"] is not None else None
+    return {"average": average, "count": row["count"]}
+
+def get_user_rating(recipe_id, user_id):
+    rows = db.query("SELECT grade FROM ratings WHERE recipe_id = ? AND user_id = ?",
+                    [recipe_id, user_id])
+    return rows[0]["grade"] if rows else None
+
+def set_rating(recipe_id, user_id, grade):
+    db.execute(
+        "INSERT INTO ratings (recipe_id, user_id, grade) VALUES (?, ?, ?) "
+        "ON CONFLICT (recipe_id, user_id) DO UPDATE SET grade = excluded.grade",
+        [recipe_id, user_id, grade])
 
 # --- comments ---
 

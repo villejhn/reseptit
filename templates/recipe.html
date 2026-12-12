@@ -17,7 +17,7 @@
         {% endif %}
     </p>
     <h1>{{ recipe["name"] }}</h1>
-    <h3>Reseptin luoja: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
+    <h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
     <p>Ainesosat: {{ recipe["ingredients"] }}</p>
@@ -30,6 +30,36 @@
               onsubmit="return confirm('Poistetaanko resepti?');">
             <input type="submit" value="Poista resepti" />
         </form>
+    {% endif %}
+
+    <p>Tekijän arvosana: {{ recipe["grade"] }}/5</p>
+    <p>
+    Käyttäjien arvosana:
+    {% if summary["count"] %}
+        {{ summary["average"] }}/5 ({{ summary["count"] }} arvostelua)
+    {% else %}
+        ei vielä arvosteluja
+    {% endif %}
+    </p>
+
+    {% if session["user_id"] and session["user_id"] != recipe["user_id"] %}
+    <form action="/rate/{{ recipe['id'] }}" method="post">
+        {% for message in get_flashed_messages() %}
+        <p>
+        <b>{{ message }}</b>
+        </p>
+        {% endfor %}
+        <p>
+        {% if my_rating %}Sinun arvosanasi:{% else %}Anna arvosana:{% endif %}
+        {% for i in range(1, 6) %}
+            <input type="radio" name="grade" value="{{ i }}"
+            {% if my_rating == i %}checked{% endif %} /> {{ i }}
+        {% endfor %}
+        <input type="submit" value="Tallenna arvosana" />
+        </p>
+    </form>
+    {% elif not session["user_id"] %}
+    <p><a href="/login">Kirjaudu sisään</a> arvostellaksesi.</p>
     {% endif %}
 
     <hr />
