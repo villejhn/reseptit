@@ -74,6 +74,19 @@ def create_user():
         return "VIRHE: tunnus on jo varattu"
     return render_template("registered.html")
 
+@app.route("/user/<int:user_id>")
+def show_user(user_id):
+    user = users.get_user(user_id)
+    if not user:
+        abort(404)
+
+    user_recipes = recipes.get_recipes_by_user(user_id)
+    by_type = {}
+    for dish_type in recipes.DISH_TYPES:
+        by_type[dish_type] = [r for r in user_recipes if r["dish_type"] == dish_type]
+
+    return render_template("user.html", user=user, count=len(user_recipes), by_type=by_type)
+
 @app.route("/recipes")
 def recipes_page():
     results = recipes.get_all_recipes()

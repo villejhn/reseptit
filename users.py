@@ -6,6 +6,10 @@ def create_user(username, password):
     db.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)",
                [username, password_hash])
 
+def get_user(user_id):
+    rows = db.query("SELECT id, username FROM users WHERE id = ?", [user_id])
+    return rows[0] if rows else None
+
 def check_login(username, password):
     """Palauttaa käyttäjän id:n, jos tunnus ja salasana täsmäävät, muuten None."""
     rows = db.query("SELECT id, password_hash FROM users WHERE username = ?", [username])

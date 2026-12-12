@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{{ user["username"] }}</title>
+</head>
+
+<body>
+    <p>
+        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> <a href="/add_recipe">Lisää resepti</a> 
+        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
+        {% if session["user_id"] %}
+        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
+        {% endif %}
+    </p>
+
+    <h1>Käyttäjä: {{ user["username"] }}</h1>
+    <p>Julkaisemia reseptejä: {{ count }}</p>
+
+    {% for dish_type, items in by_type.items() %}
+        <h2>{{ dish_type }} ({{ items | length }})</h2>
+        <ul>
+            {% for recipe in items %}
+                <li>
+                    <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
+                    (arvosana {{ recipe["grade"] }}/5)
+                </li>
+            {% else %}
+                <li>Ei reseptejä.</li>
+            {% endfor %}
+        </ul>
+    {% endfor %}
+</body>
+
+</html>

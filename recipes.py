@@ -24,6 +24,9 @@ def get_all_recipes():
 def get_recipes_by_type(dish_type):
     return db.query(BASE_SELECT + " WHERE r.dish_type = ? ORDER BY r.name", [dish_type])
 
+def get_recipes_by_user(user_id):
+    return db.query(BASE_SELECT + " WHERE r.user_id = ? ORDER BY r.name", [user_id])
+
 def update_recipe(recipe_id, name, dish_type, diet, ingredients, comment, grade):
     db.execute(
         "UPDATE recipe SET name = ?, dish_type = ?, diet = ?, "
