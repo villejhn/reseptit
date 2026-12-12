@@ -7,28 +7,21 @@
 
 <body>
     <p>
-      <a href="/">Etusivulle</a>
+      <a href="/">Etusivulle</a> <a href="/search">Hae reseptejä</a> <a href="/add_recipe">Lisää resepti</a> 
+      <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
     </p>
-    <p>
-      <a href="/search">Hae reseptejä</a>
-    </p>
-    <p>
-      <a href="/add_recipe">Lisää resepti</a>
-    </p>
-    <p>
-      <a href="/starters">Alkuruoat</a>
-    </p>
-    <p>
-      <a href="/mains">Pääruoat</a>
-    </p>
-    <p>
-      <a href="/desserts">Jälkiruoat</a>
-    </p>
+    <h1>Kaikki reseptit</h1>
     <ul>
-      {% for receipe in receipes %}
-      <li>{{ receipe }}</li>
+      {% for recipe in recipes %}
+        <li>
+          <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
+          ({{ recipe["dish_type"] }}, arvosana {{ recipe["grade"] }}/5)
+          – {{ recipe["username"] }}
+        </li>
+      {% else %}
+        <li>Ei vielä reseptejä.</li>
       {% endfor %}
-    </ul>
+</ul>
 </body>
 
 </html>
