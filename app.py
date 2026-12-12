@@ -1,6 +1,7 @@
 import sqlite3
 from flask import Flask, redirect, render_template, request, session, abort, flash
 from datetime import datetime
+import secrets
 import config
 import users
 import recipes
@@ -11,6 +12,14 @@ app.secret_key = config.secret_key
 def require_login():
     if "user_id" not in session:
         abort(403)
+
+def check_csrf():
+    token = request.form.get("csrf_token")
+    if not token or token != session.get("csrf_token"):
+        abort(403)
+
+def parse_grade(value):
+    return int(value) if value in ("1", "2", "3", "4", "5") else None
 
 def get_own_recipe(recipe_id):
     require_login()
@@ -79,6 +88,7 @@ def login():
     else:
         session["user_id"] = user_id
         session["username"] = username
+        session["csrf_token"] = secrets.token_hex(16)
     return redirect("/")
 
 @app.route("/logout")
@@ -153,7 +163,10 @@ def show_user(user_id):
 @app.route("/recipes")
 def recipes_page():
     results = recipes.get_all_recipes()
-    return render_template("recipes.html", recipes=results)
+    by_type = {}
+    for dish_type in recipes.DISH_TYPES:
+        by_type[dish_type] = [r for r in results if r["dish_type"] == dish_type]
+    return render_template("recipes.html", by_type=by_type)
 
 @app.route("/starters")
 def starters():
@@ -186,6 +199,7 @@ def show_recipe(recipe_id):
 @app.route("/rate/<int:recipe_id>", methods=["POST"])
 def rate_recipe(recipe_id):
     require_login()
+    check_csrf()
     recipe = recipes.get_recipe(recipe_id)
     if not recipe:
         abort(404)
@@ -209,6 +223,7 @@ def add_recipe():
 @app.route("/send", methods=["POST"])
 def send():
     require_login()
+    check_csrf()
     values, filled, error = read_recipe_form()
     if error:
         flash(error)
@@ -225,6 +240,7 @@ def edit_recipe(recipe_id):
                   "comment": recipe["comment"], "grade": str(recipe["grade"])}
         return render_template("edit_recipe.html", recipe=recipe, filled=filled)
 
+    check_csrf()
     values, filled, error = read_recipe_form()
     if error:
         flash(error)
@@ -235,6 +251,7 @@ def edit_recipe(recipe_id):
 @app.route("/delete_recipe/<int:recipe_id>", methods=["POST"])
 def delete_recipe(recipe_id):
     get_own_recipe(recipe_id)
+    check_csrf()
     recipes.delete_recipe(recipe_id)
     return redirect("/recipes")
 
@@ -246,19 +263,24 @@ def search():
     dish_types = [d for d in request.args.getlist("dish_type") if d in recipes.DISH_TYPES]
     diets = [d for d in request.args.getlist("diet") if d in recipes.DIETS]
     grades = [int(g) for g in request.args.getlist("grade") if g in ("1", "2", "3", "4", "5")]
+    user_min = parse_grade(request.args.get("user_min", ""))
+    user_max = parse_grade(request.args.get("user_max", ""))
 
     searched = bool(request.args)
     results = []
     if searched:
-        results = recipes.search_recipes(name, author, comment, dish_types, diets, grades)
+        results = recipes.search_recipes(name, author, comment, dish_types, diets,
+                                         grades, user_min, user_max)
 
     return render_template("search.html", results=results, searched=searched,
                            name=name, author=author, comment=comment,
-                           dish_types=dish_types, diets=diets, grades=grades)
+                           dish_types=dish_types, diets=diets, grades=grades,
+                           user_min=user_min, user_max=user_max)
 
 @app.route("/add_comment/<int:recipe_id>", methods=["POST"])
 def add_comment(recipe_id):
     require_login()
+    check_csrf()
     if not recipes.get_recipe(recipe_id):
         abort(404)
     content = request.form["content"].strip()
@@ -270,6 +292,7 @@ def add_comment(recipe_id):
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
 def delete_comment(comment_id):
     require_login()
+    check_csrf()
     comment = recipes.get_comment(comment_id)
     if not comment:
         abort(404)

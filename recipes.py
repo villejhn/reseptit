@@ -3,10 +3,16 @@ import db
 DISH_TYPES = ("Alkuruoka", "Pääruoka", "Jälkiruoka")
 DIETS = ("Gluteeniton", "Laktoositon", "Vegaaninen")
 
+USER_COUNT = "(SELECT COUNT(*) FROM ratings WHERE recipe_id = r.id)"
+USER_SUM = "(SELECT COALESCE(SUM(grade), 0) FROM ratings WHERE recipe_id = r.id)"
+USER_AVG = "(SELECT AVG(grade) FROM ratings WHERE recipe_id = r.id)"
+TOTAL_AVG = "((r.grade + " + USER_SUM + ") * 1.0 / (1 + " + USER_COUNT + "))"
+
 BASE_SELECT = ("SELECT r.id, r.user_id, r.name, r.dish_type, r.diet, r.ingredients, "
                "r.comment, r.grade, u.username, "
-               "(SELECT AVG(grade) FROM ratings WHERE recipe_id = r.id) AS avg_rating, "
-               "(SELECT COUNT(*) FROM ratings WHERE recipe_id = r.id) AS rating_count "
+               + USER_AVG + " AS avg_rating, "
+               + USER_COUNT + " AS rating_count, "
+               + TOTAL_AVG + " AS total_avg "
                "FROM recipe r JOIN users u ON u.id = r.user_id")
 
 def add_recipe(user_id, name, dish_type, diet, ingredients, comment, grade):
@@ -21,7 +27,7 @@ def get_recipe(recipe_id):
     return rows[0] if rows else None
 
 def get_all_recipes():
-    return db.query(BASE_SELECT + " ORDER BY r.name")
+    return db.query(BASE_SELECT + " ORDER BY total_avg DESC, rating_count DESC, r.name")
 
 def get_recipes_by_type(dish_type):
     return db.query(BASE_SELECT + " WHERE r.dish_type = ? ORDER BY r.name", [dish_type])
@@ -38,7 +44,8 @@ def update_recipe(recipe_id, name, dish_type, diet, ingredients, comment, grade)
 def delete_recipe(recipe_id):
     db.execute("DELETE FROM recipe WHERE id = ?", [recipe_id])
 
-def search_recipes(name="", author="", comment="", dish_types=(), diets=(), grades=()):
+def search_recipes(name="", author="", comment="", dish_types=(), diets=(),
+                   grades=(), user_min=None, user_max=None):
     sql = BASE_SELECT + " WHERE 1 = 1"
     params = []
 
@@ -55,8 +62,14 @@ def search_recipes(name="", author="", comment="", dish_types=(), diets=(), grad
         sql += " AND r.dish_type IN (" + ", ".join("?" * len(dish_types)) + ")"
         params += list(dish_types)
     if grades:
-        sql += " AND r.grade IN (" + ", ".join("?" * len(grades)) + ")"
+        sql += " AND ROUND(" + TOTAL_AVG + ") IN (" + ", ".join("?" * len(grades)) + ")"
         params += list(grades)
+    if user_min is not None:
+        sql += " AND " + USER_AVG + " >= ?"
+        params.append(user_min)
+    if user_max is not None:
+        sql += " AND " + USER_AVG + " <= ?"
+        params.append(user_max)
     for diet in diets:
         sql += " AND r.diet LIKE ?"
         params.append("%" + diet + "%")

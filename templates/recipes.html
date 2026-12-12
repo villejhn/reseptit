@@ -18,16 +18,23 @@
     </p>
     <h1>Kaikki reseptit</h1>
     <ul>
-      {% for recipe in recipes %}
-        <li>
-          <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
-          ({{ recipe["dish_type"] }}, tekijä {{ recipe["grade"] }}/5,
-              {% if recipe["rating_count"] %}käyttäjät {{ "%.1f"|format(recipe["avg_rating"]) }}/5{% else %}ei arvosteluja{% endif %})
-          – <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a>
-        </li>
-      {% else %}
-        <li>Ei vielä reseptejä.</li>
-      {% endfor %}
+        {% for dish_type, items in by_type.items() %}
+            <h2>{{ dish_type }} ({{ items | length }})</h2>
+            <ol>
+                {% for recipe in items %}
+                    <li>
+                        <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
+                        – {{ "%.1f"|format(recipe["total_avg"]) }}/5
+                        {% if recipe["rating_count"] %}
+                            ({{ recipe["rating_count"] }} käyttäjän arvostelua)
+                        {% endif %}
+                        – <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a>
+                    </li>
+                {% else %}
+                    <li>Ei vielä reseptejä.</li>
+                {% endfor %}
+            </ol>
+        {% endfor %}
 </ul>
 </body>
 
