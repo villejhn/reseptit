@@ -16,6 +16,11 @@
         <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
         {% endif %}
     </p>
+    {% for message in get_flashed_messages() %}
+    <p>
+      <b>{{ message }}</b>
+    </p>
+    {% endfor %}
     <h1>{{ recipe["name"] }}</h1>
     <h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>

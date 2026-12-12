@@ -11,7 +11,8 @@ app.secret_key = config.secret_key
 
 def require_login():
     if "user_id" not in session:
-        abort(403)
+        flash("VIRHE: kirjaudu ensin sisään")
+        abort(redirect("/login"))
 
 def check_csrf():
     token = request.form.get("csrf_token")
@@ -21,13 +22,19 @@ def check_csrf():
 def parse_grade(value):
     return int(value) if value in ("1", "2", "3", "4", "5") else None
 
-def get_own_recipe(recipe_id):
-    require_login()
+def get_existing_recipe(recipe_id):
     recipe = recipes.get_recipe(recipe_id)
     if not recipe:
-        abort(404)
+        flash("VIRHE: reseptiä ei löytynyt")
+        abort(redirect("/recipes"))
+    return recipe
+
+def get_own_recipe(recipe_id):
+    require_login()
+    recipe = get_existing_recipe(recipe_id)
     if recipe["user_id"] != session["user_id"]:
-        abort(403)
+        flash("VIRHE: voit muokata vain omia reseptejäsi")
+        abort(redirect("/recipe/" + str(recipe_id)))
     return recipe
 
 def read_recipe_form():
@@ -73,6 +80,21 @@ def age_text(days):
     if not years:
         parts.append(f"{days % 30 if months else days} pv")
     return " ".join(parts)
+
+@app.errorhandler(403)
+def forbidden(e):
+    return render_template(
+        "error.html",
+        message="Toiminto estettiin. Jos olet kirjautunut, kirjaudu ulos ja takaisin sisään ja yritä uudelleen."
+    ), 403
+
+@app.errorhandler(404)
+def not_found(e):
+    return render_template("error.html", message="Hakemaasi sivua ei löytynyt."), 404
+
+@app.errorhandler(400)
+def bad_request(e):
+    return render_template("error.html", message="Pyyntö oli virheellinen."), 400
 
 @app.route("/")
 def index():
@@ -126,7 +148,8 @@ def register():
 def show_user(user_id):
     user = users.get_user(user_id)
     if not user:
-        abort(404)
+        flash("VIRHE: käyttäjää ei löytynyt")
+        return redirect("/recipes")
 
     user_recipes = recipes.get_recipes_by_user(user_id)
     total = len(user_recipes)
@@ -187,7 +210,8 @@ def desserts():
 def show_recipe(recipe_id):
     recipe = recipes.get_recipe(recipe_id)
     if not recipe:
-        abort(404)
+        flash("VIRHE: reseptiä ei löytynyt")
+        return redirect("/recipes")
     comments = recipes.get_comments(recipe_id)
     summary = recipes.get_rating_summary(recipe_id)
     my_rating = None
@@ -201,10 +225,12 @@ def rate_recipe(recipe_id):
     require_login()
     check_csrf()
     recipe = recipes.get_recipe(recipe_id)
-    if not recipe:
-        abort(404)
     if recipe["user_id"] == session["user_id"]:
-        abort(403)
+        flash("VIRHE: et voi arvostella omaa reseptiäsi")
+        return redirect("/recipe/" + str(recipe_id))
+    if not recipe:
+        flash("VIRHE: reseptiä ei löytynyt")
+        return redirect("/recipes")
 
     grade = request.form.get("grade")
     if grade not in ("1", "2", "3", "4", "5"):
@@ -229,6 +255,7 @@ def send():
         flash(error)
         return render_template("add_recipe.html", filled=filled)
     recipe_id = recipes.add_recipe(session["user_id"], *values)
+    flash("Resepti lisätty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
 @app.route("/edit_recipe/<int:recipe_id>", methods=["GET", "POST"])
@@ -246,6 +273,7 @@ def edit_recipe(recipe_id):
         flash(error)
         return render_template("edit_recipe.html", recipe=recipe, filled=filled)
     recipes.update_recipe(recipe_id, *values)
+    flash("Resepti päivitetty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
 @app.route("/delete_recipe/<int:recipe_id>", methods=["POST"])
@@ -253,6 +281,7 @@ def delete_recipe(recipe_id):
     get_own_recipe(recipe_id)
     check_csrf()
     recipes.delete_recipe(recipe_id)
+    flash("Resepti poistettu onnistuneesti!")
     return redirect("/recipes")
 
 @app.route("/search")
@@ -281,12 +310,16 @@ def search():
 def add_comment(recipe_id):
     require_login()
     check_csrf()
-    if not recipes.get_recipe(recipe_id):
-        abort(404)
+    get_existing_recipe(recipe_id)
     content = request.form["content"].strip()
-    if not content or len(content) > 1000:
-        abort(400)
+    if not content:
+        flash("VIRHE: kommentti ei voi olla tyhjä")
+        return redirect("/recipe/" + str(recipe_id))
+    if len(content) > 1000:
+        flash("VIRHE: kommentti saa olla enintään 1000 merkkiä")
+        return redirect("/recipe/" + str(recipe_id))
     recipes.add_comment(recipe_id, session["user_id"], content)
+    flash("Kommentti lisätty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
 @app.route("/delete_comment/<int:comment_id>", methods=["POST"])
@@ -295,10 +328,13 @@ def delete_comment(comment_id):
     check_csrf()
     comment = recipes.get_comment(comment_id)
     if not comment:
-        abort(404)
+        flash("VIRHE: kommenttia ei löytynyt")
+        return redirect("/recipes")
     if comment["user_id"] != session["user_id"]:
-        abort(403)
+        flash("VIRHE: voit poistaa vain omia kommenttejasi")
+        return redirect("/recipe/" + str(comment["recipe_id"]))
     recipes.delete_comment(comment_id)
+    flash("Kommentti poistettu onnistuneesti!")
     return redirect("/recipe/" + str(comment["recipe_id"]))
 
 if __name__ == "__main__":
