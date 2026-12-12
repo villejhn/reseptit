@@ -7,12 +7,17 @@
 
 <body>
     <p>
-        <a href="/">Etusivulle</a> <a href="/search">Hae reseptejä</a> <a href="/recipes">Resepteihin</a> <a href="/add_recipe">Lisää resepti</a> 
+        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
+        {% if session["user_id"] %}
+        <a href="/add_recipe">Lisää resepti</a>
+        {% endif %} 
         <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
+        {% if session["user_id"] %}
+        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
+        {% endif %}
     </p>
-
     <h1>{{ recipe["name"] }}</h1>
-    <h3>Reseptin luoja: {{ recipe["username"] }}</h3>
+    <h3>Reseptin luoja: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
     <p>Ainesosat: {{ recipe["ingredients"] }}</p>
@@ -32,7 +37,7 @@
 
     {% for c in comments %}
         <div>
-            <p><strong>{{ c["username"] }}</strong> ({{ c["sent_at"] }})</p>
+            <p><strong><a href="/user/{{ c['user_id'] }}">{{ c["username"] }}</a></strong> ({{ c["sent_at"] }})</p>
             <p style="white-space: pre-line">{{ c["content"] }}</p>
             {% if session["user_id"] == c["user_id"] %}
                 <form action="/delete_comment/{{ c['id'] }}" method="post"
@@ -55,7 +60,7 @@
             <input type="submit" value="Lähetä kommentti" />
         </form>
     {% else %}
-        <p>Kirjaudu sisään kommentoidaksesi.</p>
+        <p><a href="/register">Kirjaudu sisään</a> kommentoidaksesi.</p>
     {% endif %}
 </body>
 

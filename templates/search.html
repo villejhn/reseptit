@@ -6,10 +6,16 @@
 </head>
 
 <body>
-  <p>
-    <a href="/">Etusivulle</a> <a href="/recipes">Resepteihin</a> <a href="/add_recipe">Lisää resepti</a> 
-    <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
-  </p>
+    <p>
+        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
+        {% if session["user_id"] %}
+        <a href="/add_recipe">Lisää resepti</a>
+        {% endif %} 
+        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
+        {% if session["user_id"] %}
+        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
+        {% endif %}
+    </p>
   <h1>Hae reseptejä</h1>
 
   <form action="/search" method="get">
@@ -63,7 +69,7 @@
     {% for recipe in results %}
       <div>
         <h3><a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a></h3>
-        <h4>Reseptin tekijä: {{ recipe["username"] }}</h4>
+        <h4>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h4>
         <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
         <p>Ruokavalio: {{ recipe["diet"] }}</p>
         <p>Ainesosat: {{ recipe["ingredients"] }}</p>

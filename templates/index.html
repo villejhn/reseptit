@@ -6,6 +6,16 @@
 </head>
 
 <body>
+    <p>
+        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
+        {% if session["user_id"] %}
+        <a href="/add_recipe">Lisää resepti</a>
+        {% endif %} 
+        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
+        {% if session["user_id"] %}
+        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
+        {% endif %}
+    </p>
     {% if session.username %}
     <p>
       Olet kirjautunut nimellä {{ session.username }}
