@@ -1,5 +1,5 @@
 import sqlite3
-from flask import Flask, redirect, render_template, request, session, abort
+from flask import Flask, redirect, render_template, request, session, abort, flash
 import config
 import users
 import recipes
@@ -43,13 +43,14 @@ def index():
 
 @app.route("/login", methods=["POST"])
 def login():
-    username = request.form["username"]
+    username = request.form["username"].strip()
     password = request.form["password"]
     user_id = users.check_login(username, password)
     if user_id is None:
-        return "VIRHE: väärä tunnus tai salasana"
-    session["user_id"] = user_id
-    session["username"] = username
+        flash("VIRHE: virheellinen tunnus tai salasana")
+    else:
+        session["user_id"] = user_id
+        session["username"] = username
     return redirect("/")
 
 @app.route("/logout")
@@ -57,22 +58,31 @@ def logout():
     session.clear()
     return redirect("/")
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
-
-@app.route("/create_user", methods=["POST"])
-def create_user():
-    username = request.form["username"]
-    password1 = request.form["password1"]
-    password2 = request.form["password2"]
-    if password1 != password2:
-        return "VIRHE: salasanat eivät täsmää"
-    try:
-        users.create_user(username, password1)
-    except sqlite3.IntegrityError:
-        return "VIRHE: tunnus on jo varattu"
-    return render_template("registered.html")
+    if request.method == "GET":
+        return render_template("register.html", filled={})
+    
+    if request.method == "POST":
+        username = request.form["username"].strip()
+        if len(username) < 3:
+            flash("VIRHE: tunnuksen on oltava vähintään 3 merkkiä pitkä")
+            return render_template("register.html", filled={"username": username})
+        elif len(username) > 20:
+            flash("VIRHE: tunnuksen on oltava enintään 20 merkkiä pitkä")
+            return render_template("register.html", filled={"username": username})
+        password1 = request.form["password1"]
+        password2 = request.form["password2"]
+        if password1 != password2:
+            flash("VIRHE: salasanat eivät täsmää")
+            return render_template("register.html", filled={"username": username})
+        try:
+            users.create_user(username, password1)
+        except sqlite3.IntegrityError:
+            flash("VIRHE: valitsemasi käyttäjätunnus on jo käytössä")
+            return render_template("register.html", filled={"username": username})
+        flash("Käyttäjä luotu onnistuneesti. Voit nyt kirjautua sisään.")
+        return redirect("/")
 
 @app.route("/user/<int:user_id>")
 def show_user(user_id):

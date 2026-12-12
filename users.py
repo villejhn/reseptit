@@ -3,8 +3,11 @@ import db
 
 def create_user(username, password):
     password_hash = generate_password_hash(password)
-    db.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)",
-               [username, password_hash])
+    try:
+        db.execute("INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                   [username, password_hash])
+    except sqlite3.IntegrityError:
+        return False
 
 def get_user(user_id):
     rows = db.query("SELECT id, username FROM users WHERE id = ?", [user_id])
