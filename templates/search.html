@@ -31,17 +31,17 @@
 
     <p>Ruokalaji:</p>
     <p>
-      {% for t in ["Alkuruoka", "Pääruoka", "Jälkiruoka"] %}
-        <input type="checkbox" name="dish_type" value="{{ t }}"
-          {% if t in dish_types %}checked{% endif %} /> {{ t }}
+      {% for c in classes["Ruokalaji"] %}
+        <input type="checkbox" name="dish_type" value="{{ c['value'] }}"
+          {% if c['value'] in dish_types %}checked{% endif %} /> {{ c["value"] }}
       {% endfor %}
     </p>
 
     <p>Ruokavalio:</p>
     <p>
-      {% for d in ["Gluteeniton", "Laktoositon", "Vegaaninen"] %}
-        <input type="checkbox" name="diet" value="{{ d }}"
-          {% if d in diets %}checked{% endif %} /> {{ d }}
+      {% for c in classes["Ruokavalio"] %}
+        <input type="checkbox" name="diet" value="{{ c['value'] }}"
+          {% if c['value'] in diets %}checked{% endif %} /> {{ c["value"] }}
       {% endfor %}
     </p>
 

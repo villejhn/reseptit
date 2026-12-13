@@ -23,20 +23,20 @@
   <form action="/send" method="post">
     <p>
       Reseptin nimi: <br />
-      <input type="text" name="dish_name" value="{{ filled.get('dish_name', '') }}" />
+      <input type="text" name="dish_name" maxlength="70" value="{{ filled.get('dish_name', '') }}" />
     </p>
     <p>Ruokalaji:</p>
     <p>
-      {% for t in ["Alkuruoka", "Pääruoka", "Jälkiruoka"] %}
-        <input type="radio" name="dish_type" value="{{ t }}"
-          {% if filled.get('dish_type') == t %}checked{% endif %} /> {{ t }}
+      {% for c in classes["Ruokalaji"] %}
+        <input type="radio" name="dish_type" value="{{ c['id'] }}"
+          {% if filled.get('dish_type') == c['id']|string %}checked{% endif %} /> {{ c["value"] }}
       {% endfor %}
     </p>
     <p>Ruokavalio:</p>
     <p>
-      {% for d in ["Gluteeniton", "Laktoositon", "Vegaaninen"] %}
-        <input type="checkbox" name="diet" value="{{ d }}"
-          {% if d in filled.get('diet', []) %}checked{% endif %} /> {{ d }}
+      {% for c in classes["Ruokavalio"] %}
+        <input type="checkbox" name="diet" value="{{ c['id'] }}"
+          {% if c['id']|string in filled.get('diet', []) %}checked{% endif %} /> {{ c["value"] }}
       {% endfor %}
     </p>
     <p>

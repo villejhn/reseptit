@@ -38,33 +38,36 @@ def get_own_recipe(recipe_id):
     return recipe
 
 def read_recipe_form():
-    """Lukee ja tarkistaa reseptilomakkeen. Palauttaa (arvot, filled, virheviesti)."""
     name = request.form["dish_name"].strip()
-    dish_type = request.form.get("dish_type")
-    diets = [d for d in request.form.getlist("diet") if d in recipes.DIETS]
     ingredients = request.form["ingredients"].strip()
     comment = request.form["comment"].strip()
     grade = request.form.get("grade")
+    dish_type = request.form.get("dish_type")
+    diets = request.form.getlist("diet")
 
     filled = {"dish_name": name, "dish_type": dish_type, "diet": diets,
               "ingredients": ingredients, "comment": comment, "grade": grade}
 
+    valid = {}
+    for title, rows in recipes.get_classes().items():
+        for c in rows:
+            valid[str(c["id"])] = title
+
     if not name:
         return None, filled, "VIRHE: reseptin nimi puuttuu"
-    if len(name) > 100:
-        return None, filled, "VIRHE: reseptin nimi saa olla enintään 100 merkkiä"
-    if dish_type not in recipes.DISH_TYPES:
+    if len(name) > 70:
+        return None, filled, "VIRHE: reseptin nimi saa olla enintään 70 merkkiä"
+    if valid.get(dish_type) != "Ruokalaji":
         return None, filled, "VIRHE: valitse ruokalaji"
+    if any(valid.get(d) != "Ruokavalio" for d in diets):
+        abort(400)
     if not ingredients:
         return None, filled, "VIRHE: ainesosat puuttuvat"
-    if len(ingredients) > 2000:
-        return None, filled, "VIRHE: ainesosat saavat olla enintään 2000 merkkiä"
-    if len(comment) > 2000:
-        return None, filled, "VIRHE: kommentti saa olla enintään 2000 merkkiä"
     if grade not in ("1", "2", "3", "4", "5"):
         return None, filled, "VIRHE: valitse arvosana"
 
-    values = (name, dish_type, ", ".join(diets), ingredients, comment, int(grade))
+    class_ids = [int(dish_type)] + sorted({int(d) for d in diets})
+    values = (name, ingredients, comment, int(grade), class_ids)
     return values, filled, None
 
 def age_text(days):
@@ -159,7 +162,7 @@ def show_user(user_id):
     overall_avg = round(sum(r["avg_rating"] * r["rating_count"] for r in all_rated) / all_votes, 1) if all_votes else None
 
     stats = []
-    for dish_type in recipes.DISH_TYPES:
+    for dish_type in recipes.get_values("Ruokalaji"):
         items = [r for r in user_recipes if r["dish_type"] == dish_type]
         count = len(items)
         rated = [r for r in items if r["rating_count"]]          # items, ei user_recipes
@@ -187,7 +190,7 @@ def show_user(user_id):
 def recipes_page():
     results = recipes.get_all_recipes()
     by_type = {}
-    for dish_type in recipes.DISH_TYPES:
+    for dish_type in recipes.get_values("Ruokalaji"):
         by_type[dish_type] = [r for r in results if r["dish_type"] == dish_type]
     return render_template("recipes.html", by_type=by_type)
 
@@ -244,7 +247,7 @@ def rate_recipe(recipe_id):
 @app.route("/add_recipe")
 def add_recipe():
     require_login()
-    return render_template("add_recipe.html", filled={})
+    return render_template("add_recipe.html", filled={}, classes=recipes.get_classes())
 
 @app.route("/send", methods=["POST"])
 def send():
@@ -253,7 +256,7 @@ def send():
     values, filled, error = read_recipe_form()
     if error:
         flash(error)
-        return render_template("add_recipe.html", filled=filled)
+        return render_template("add_recipe.html", filled=filled, classes=recipes.get_classes())
     recipe_id = recipes.add_recipe(session["user_id"], *values)
     flash("Resepti lisätty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
@@ -262,16 +265,21 @@ def send():
 def edit_recipe(recipe_id):
     recipe = get_own_recipe(recipe_id)
     if request.method == "GET":
-        filled = {"dish_name": recipe["name"], "dish_type": recipe["dish_type"],
-                  "diet": recipe["diet"].split(", "), "ingredients": recipe["ingredients"],
-                  "comment": recipe["comment"], "grade": str(recipe["grade"])}
-        return render_template("edit_recipe.html", recipe=recipe, filled=filled)
+        rows = recipes.get_recipe_classes(recipe_id)
+        dish = [str(r["id"]) for r in rows if r["title"] == "Ruokalaji"]
+        filled = {"dish_name": recipe["name"],
+                  "dish_type": dish[0] if dish else None,
+                  "diet": [str(r["id"]) for r in rows if r["title"] == "Ruokavalio"],
+                  "ingredients": recipe["ingredients"], "comment": recipe["comment"],
+                  "grade": str(recipe["grade"])}
+        return render_template("edit_recipe.html", recipe=recipe, filled=filled,
+                               classes=recipes.get_classes())
 
     check_csrf()
     values, filled, error = read_recipe_form()
     if error:
         flash(error)
-        return render_template("edit_recipe.html", recipe=recipe, filled=filled)
+        return render_template("edit_recipe.html", recipe=recipe, filled=filled, classes=recipes.get_classes())
     recipes.update_recipe(recipe_id, *values)
     flash("Resepti päivitetty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
@@ -289,8 +297,8 @@ def search():
     name = request.args.get("name", "").strip()
     author = request.args.get("author", "").strip()
     comment = request.args.get("comment", "").strip()
-    dish_types = [d for d in request.args.getlist("dish_type") if d in recipes.DISH_TYPES]
-    diets = [d for d in request.args.getlist("diet") if d in recipes.DIETS]
+    dish_types = [d for d in request.args.getlist("dish_type") if d in recipes.get_values("Ruokalaji")]
+    diets = [d for d in request.args.getlist("diet") if d in recipes.get_values("Ruokavalio")]
     grades = [int(g) for g in request.args.getlist("grade") if g in ("1", "2", "3", "4", "5")]
     user_min = parse_grade(request.args.get("user_min", ""))
     user_max = parse_grade(request.args.get("user_max", ""))
@@ -304,7 +312,7 @@ def search():
     return render_template("search.html", results=results, searched=searched,
                            name=name, author=author, comment=comment,
                            dish_types=dish_types, diets=diets, grades=grades,
-                           user_min=user_min, user_max=user_max)
+                           user_min=user_min, user_max=user_max, classes=recipes.get_classes())
 
 @app.route("/add_comment/<int:recipe_id>", methods=["POST"])
 def add_comment(recipe_id):
