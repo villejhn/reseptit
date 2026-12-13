@@ -316,13 +316,12 @@ def show_recipe(recipe_id):
 def render_recipe_page(recipe, filled_comment="", filled_grade=""):
     recipe_id = recipe["id"]
     comments = recipes.get_comments(recipe_id)
-    summary = recipes.get_rating_summary(recipe_id)
     my_rating = None
     if "user_id" in session:
         my_rating = recipes.get_user_rating(recipe_id, session["user_id"])
     selected_grade = parse_grade(filled_grade) or my_rating
     return render_template("recipe.html", recipe=recipe, comments=comments,
-                           summary=summary, my_rating=my_rating,
+                           my_rating=my_rating,
                            selected_grade=selected_grade,
                            filled_comment=filled_comment)
 
@@ -469,7 +468,10 @@ def review_recipe(recipe_id):
     if errors:
         for error in errors:
             flash(error)
-        return render_recipe_page(recipe, filled_comment=content, filled_grade=grade)
+        # Resepti haetaan uudelleen, jotta juuri tallennettu arvosana
+        # näkyy reseptin keskiarvoissa.
+        return render_recipe_page(recipes.get_recipe(recipe_id),
+                                  filled_comment=content, filled_grade=grade)
 
     if content:
         recipes.add_comment(recipe_id, session["user_id"], content)

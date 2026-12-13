@@ -2,7 +2,3 @@ database.db
 __pycache__/
 venv/
 .venv/
-migrate.sql
-ratings.sql
-database_backup.db
-migrate_classes.sql

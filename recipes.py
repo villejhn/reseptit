@@ -144,12 +144,6 @@ def search_recipes(criteria, page, page_size):
     sql = BASE_SELECT + where + " ORDER BY r.name LIMIT ? OFFSET ?"
     return db.query(sql, params + [page_size, page_size * (page - 1)])
 
-def get_rating_summary(recipe_id):
-    row = db.query("SELECT AVG(grade) AS average, COUNT(*) AS count "
-                   "FROM ratings WHERE recipe_id = ?", [recipe_id])[0]
-    average = round(row["average"], 1) if row["average"] is not None else None
-    return {"average": average, "count": row["count"]}
-
 def get_user_rating(recipe_id, user_id):
     rows = db.query("SELECT grade FROM ratings WHERE recipe_id = ? AND user_id = ?",
                     [recipe_id, user_id])
