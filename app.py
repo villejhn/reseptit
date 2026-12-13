@@ -232,13 +232,10 @@ def show_recipe(recipe_id):
 def rate_recipe(recipe_id):
     require_login()
     check_csrf()
-    recipe = recipes.get_recipe(recipe_id)
+    recipe = get_existing_recipe(recipe_id)
     if recipe["user_id"] == session["user_id"]:
         flash("VIRHE: et voi arvostella omaa reseptiäsi")
         return redirect("/recipe/" + str(recipe_id))
-    if not recipe:
-        flash("VIRHE: reseptiä ei löytynyt")
-        return redirect("/recipes")
 
     grade = request.form.get("grade")
     if grade not in ("1", "2", "3", "4", "5"):
