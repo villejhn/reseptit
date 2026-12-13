@@ -1,47 +1,27 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Kirjautuminen</title>
-</head>
+{% block title %}Etusivu{% endblock %}
 
-<body>
+{% block content %}
+<h1>Reseptit</h1>
+<p>Jaa ruokareseptejäsi, arvostele muiden reseptejä ja keskustele niistä.</p>
+
+{% if session["user_id"] %}
+<p>Olet kirjautunut käyttäjänä {{ session["username"] }}.</p>
+<p><a href="/logout">Kirjaudu ulos</a></p>
+{% else %}
+<h2>Kirjaudu sisään</h2>
+<form action="/login" method="post">
     <p>
-        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
-        {% if session["user_id"] %}
-        <a href="/add_recipe">Lisää resepti</a>
-        {% endif %} 
-        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
-        {% if session["user_id"] %}
-        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
-        {% endif %}
-    {% for message in get_flashed_messages() %}
-        <p>{{ message }}</p>
-    {% endfor %}
-    </p>
-    {% if session.username %}
-    <p>
-      Olet kirjautunut käyttäjänä {{ session.username }}
-    </p>
-    <p>
-      <a href="/logout">Kirjaudu ulos</a>
-    </p>
-    {% else %}
-    <form action="/login" method="post">
-      <p>
         Tunnus: <br />
         <input type="text" name="username" />
-      </p>
-      <p>
+    </p>
+    <p>
         Salasana: <br />
         <input type="password" name="password" />
-      </p>
-      <input type="submit" value="Kirjaudu" />
-    </form>
-    <p>
-      <a href="/register">Rekisteröidy</a>
     </p>
-    {% endif %}
-</body>
-
-</html>
+    <input type="submit" value="Kirjaudu" />
+</form>
+<p>Eikö sinulla ole tunnusta? <a href="/register">Rekisteröidy</a></p>
+{% endif %}
+{% endblock %}

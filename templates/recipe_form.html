@@ -1,0 +1,39 @@
+<p>
+    Reseptin nimi: <br />
+    <input type="text" name="dish_name" maxlength="70" value="{{ filled.get('dish_name', '') }}" />
+</p>
+<p>Ruokalaji:</p>
+<p>
+    {% for c in classes["Ruokalaji"] %}
+    <input type="radio" name="dish_type" value="{{ c['id'] }}"
+        {% if filled.get('dish_type') == c['id']|string %}checked{% endif %} /> {{ c["value"] }}
+    {% endfor %}
+</p>
+<p>Ruokavalio:</p>
+<p>
+    {% for c in classes["Ruokavalio"] %}
+    <input type="checkbox" name="diet" value="{{ c['id'] }}"
+        {% if c['id']|string in filled.get('diet', []) %}checked{% endif %} /> {{ c["value"] }}
+    {% endfor %}
+</p>
+<p>
+    Ainesosat: <br />
+    <textarea name="ingredients" rows="3" cols="40" maxlength="2000"
+        required>{{ filled.get('ingredients', '') }}</textarea>
+</p>
+<p>
+    Valmistusohje: <br />
+    <textarea name="instructions" rows="3" cols="40"
+        maxlength="2000">{{ filled.get('instructions', '') }}</textarea>
+</p>
+<p>
+    Kommentti: <br />
+    <textarea name="comment" rows="3" cols="40" maxlength="2000">{{ filled.get('comment', '') }}</textarea>
+</p>
+<p>Arvosana:</p>
+<p>
+    {% for i in range(1, 6) %}
+    <input type="radio" name="grade" value="{{ i }}"
+        {% if filled.get('grade') == i|string %}checked{% endif %} /> {{ i }}
+    {% endfor %}
+</p>

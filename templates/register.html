@@ -1,35 +1,22 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Rekisteröinti</title>
-</head>
+{% block title %}Rekisteröidy{% endblock %}
 
-<body>
+{% block content %}
+<h1>Rekisteröidy</h1>
+<form action="/register" method="post">
     <p>
-        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
-        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
-    </p>
-    <form action="/register" method="post">
-    {% for message in get_flashed_messages() %}
-    <p>
-      <b>{{ message }}</b>
-    </p>
-    {% endfor %}
-      <p>
         Tunnus: <br />
         <input type="text" name="username" value="{{ filled.username }}" maxlength="20" />
-      </p>
-      <p>
+    </p>
+    <p>
         Salasana: <br />
         <input type="password" name="password1" />
-      </p>
-      <p>
+    </p>
+    <p>
         Salasana uudelleen: <br />
         <input type="password" name="password2" />
-      </p>
-      <input type="submit" value="Luo tunnus" />
-    </form>
-</body>
-
-</html>
+    </p>
+    <input type="submit" value="Luo tunnus" />
+</form>
+{% endblock %}

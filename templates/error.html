@@ -1,14 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>Virhe</title>
-</head>
+{% block title %}Virhe{% endblock %}
 
-
-<body>
-    <h1>Hups!</h1>
-    <p>{{ message }}</p>
-    <p><a href="/">Etusivulle</a> <a href="/recipes">Resepteihin</a></p>
-</body>
-</html>
+{% block content %}
+<h1>Hups!</h1>
+<p>{{ message }}</p>
+<p><a href="/">Etusivulle</a> <a href="/recipes">Resepteihin</a></p>
+{% endblock %}

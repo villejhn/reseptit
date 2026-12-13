@@ -1,66 +1,14 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Lisää resepti</title>
-</head>
+{% block title %}Lisää resepti{% endblock %}
 
-<body>
+{% block content %}
+<h1>Lisää resepti</h1>
+<form action="/send" method="post">
+    {% include "recipe_form.html" %}
     <p>
-        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
-        {% if session["user_id"] %}
-        <a href="/add_recipe">Lisää resepti</a>
-        {% endif %} 
-        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
-        {% if session["user_id"] %}
-        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
-        {% endif %}
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
+        <input type="submit" value="Lähetä" />
     </p>
-  {% for message in get_flashed_messages() %}
-    <p style="color: red">{{ message }}</p>
-  {% endfor %}
-
-  <form action="/send" method="post">
-    <p>
-      Reseptin nimi: <br />
-      <input type="text" name="dish_name" maxlength="70" value="{{ filled.get('dish_name', '') }}" />
-    </p>
-    <p>Ruokalaji:</p>
-    <p>
-      {% for c in classes["Ruokalaji"] %}
-        <input type="radio" name="dish_type" value="{{ c['id'] }}"
-          {% if filled.get('dish_type') == c['id']|string %}checked{% endif %} /> {{ c["value"] }}
-      {% endfor %}
-    </p>
-    <p>Ruokavalio:</p>
-    <p>
-      {% for c in classes["Ruokavalio"] %}
-        <input type="checkbox" name="diet" value="{{ c['id'] }}"
-          {% if c['id']|string in filled.get('diet', []) %}checked{% endif %} /> {{ c["value"] }}
-      {% endfor %}
-    </p>
-    <p>
-      Ainesosat: <br />
-      <textarea name="ingredients" rows="3" cols="40" maxlength="2000" required>{{ filled.get('ingredients', '') }}</textarea>
-    </p>
-    <p>
-      Valmistusohje: <br />
-      <textarea name="instructions" rows="3" cols="40" maxlength="2000">{{ filled.get('instructions', '') }}</textarea>
-    </p>
-    <p>
-      Kommentti: <br />
-      <textarea name="comment" rows="3" cols="40" maxlength="2000">{{ filled.get('comment', '') }}</textarea>
-    </p>
-    <p>Arvosana:</p>
-    <p>
-      {% for i in range(1, 6) %}
-        <input type="radio" name="grade" value="{{ i }}"
-          {% if filled.get('grade') == i|string %}checked{% endif %} /> {{ i }}
-      {% endfor %}
-    </p>
-    <p>
-      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
-      <input type="submit" value="Lähetä" />
-    </p>
-  </form>
-</body>
+</form>
+{% endblock %}

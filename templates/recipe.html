@@ -1,98 +1,75 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-    <title>{{ recipe["name"] }}</title>
-</head>
+{% block title %}{{ recipe["name"] }}{% endblock %}
 
-<body>
-    <p>
-        <a href="/">Etusivu</a> <a href="/recipes">Resepteihin</a> <a href="/search">Hae reseptejä</a> 
-        {% if session["user_id"] %}
-        <a href="/add_recipe">Lisää resepti</a>
-        {% endif %} 
-        <a href="/starters">Alkuruoat</a> <a href="/mains">Pääruoat</a> <a href="/desserts">Jälkiruoat</a>
-        {% if session["user_id"] %}
-        <a href="/user/{{ session['user_id'] }}">Oma sivu</a>
-        {% endif %}
-    </p>
-    {% for message in get_flashed_messages() %}
-    <p>
-      <b>{{ message }}</b>
-    </p>
-    {% endfor %}
-    <h1>{{ recipe["name"] }}</h1>
-    <h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
-    <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
-    <p>Ruokavalio: {{ recipe["diet"] }}</p>
-    <p>Ainesosat: {{ recipe["ingredients"] }}</p>
-    <p>Valmistusohje: {{ recipe["instructions"] }}</p>
-    <p>Tekijän kommentti: {{ recipe["comment"] }}</p>
+{% block content %}
+<h1>{{ recipe["name"] }}</h1>
+<h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
+<p>Ruokalaji: {{ recipe["dish_type"] }}</p>
+<p>Ruokavalio: {{ recipe["diet"] }}</p>
+<p>Ainesosat: {{ recipe["ingredients"] }}</p>
+<p>Valmistusohje: {{ recipe["instructions"] }}</p>
+<p>Tekijän kommentti: {{ recipe["comment"] }}</p>
 
-    <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5</p>
-    <p>Tekijän arvosana: {{ recipe["grade"] }}/5</p>
-    <p>
+<p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5</p>
+<p>Tekijän arvosana: {{ recipe["grade"] }}/5</p>
+<p>
     Käyttäjien arvosana:
     {% if summary["count"] %}
-        {{ summary["average"] }}/5 ({{ summary["count"] }} arvostelua)
+    {{ summary["average"] }}/5 ({{ summary["count"] }} arvostelua)
     {% else %}
-        ei vielä arvosteluja
+    ei vielä arvosteluja
     {% endif %}
-    </p>
-    {% if session["user_id"] == recipe["user_id"] %}
-        <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
-        <a href="/delete_recipe/{{ recipe['id'] }}">Poista resepti</a>
-    {% endif %}
+</p>
+{% if session["user_id"] == recipe["user_id"] %}
+<p>
+    <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
+    <a href="/delete_recipe/{{ recipe['id'] }}">Poista resepti</a>
+</p>
+{% endif %}
 
-    {% if session["user_id"] and session["user_id"] != recipe["user_id"] %}
-    <form action="/rate/{{ recipe['id'] }}" method="post">
-        {% for message in get_flashed_messages() %}
-        <p>
-        <b>{{ message }}</b>
-        </p>
-        {% endfor %}
-        <p>
+{% if session["user_id"] and session["user_id"] != recipe["user_id"] %}
+<form action="/rate/{{ recipe['id'] }}" method="post">
+    <p>
         {% if my_rating %}Sinun arvosanasi:{% else %}Anna arvosana:{% endif %}
         {% for i in range(1, 6) %}
-            <input type="radio" name="grade" value="{{ i }}"
+        <input type="radio" name="grade" value="{{ i }}"
             {% if my_rating == i %}checked{% endif %} /> {{ i }}
         {% endfor %}
         <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
         <input type="submit" value="Tallenna arvosana" />
-        </p>
-    </form>
-    {% elif not session["user_id"] %}
-    <p><a href="/login">Kirjaudu sisään</a> arvostellaksesi.</p>
+    </p>
+</form>
+{% elif not session["user_id"] %}
+<p><a href="/">Kirjaudu sisään</a> arvostellaksesi.</p>
+{% endif %}
+
+<hr />
+<h2>Keskustelu</h2>
+
+{% for c in comments %}
+<div>
+    <p><strong><a href="/user/{{ c['user_id'] }}">{{ c["username"] }}</a></strong> ({{ c["sent_at"] }})</p>
+    <p style="white-space: pre-line">{{ c["content"] }}</p>
+    {% if session["user_id"] == c["user_id"] %}
+    <p><a href="/delete_comment/{{ c['id'] }}">Poista kommentti</a></p>
     {% endif %}
+</div>
+<hr />
+{% else %}
+<p>Ei vielä kommentteja.</p>
+{% endfor %}
 
-    <hr />
-    <h2>Keskustelu</h2>
-
-    {% for c in comments %}
-        <div>
-            <p><strong><a href="/user/{{ c['user_id'] }}">{{ c["username"] }}</a></strong> ({{ c["sent_at"] }})</p>
-            <p style="white-space: pre-line">{{ c["content"] }}</p>
-            {% if session["user_id"] == c["user_id"] %}
-                <p><a href="/delete_comment/{{ c['id'] }}">Poista kommentti</a></p>
-            {% endif %}
-        </div>
-        <hr />
-    {% else %}
-        <p>Ei vielä kommentteja.</p>
-    {% endfor %}
-
-    {% if session["user_id"] %}
-        <form action="/add_comment/{{ recipe['id'] }}" method="post">
-            <p>
-                Uusi kommentti: <br />
-                <textarea name="content" rows="4" cols="50" maxlength="1000" required></textarea>
-            </p>
-            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
-            <input type="submit" value="Lähetä kommentti" />
-        </form>
-    {% else %}
-        <p><a href="/register">Kirjaudu sisään</a> kommentoidaksesi.</p>
-    {% endif %}
-</body>
-
-</html>
+{% if session["user_id"] %}
+<form action="/add_comment/{{ recipe['id'] }}" method="post">
+    <p>
+        Uusi kommentti: <br />
+        <textarea name="content" rows="4" cols="50" maxlength="1000" required></textarea>
+    </p>
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
+    <input type="submit" value="Lähetä kommentti" />
+</form>
+{% else %}
+<p><a href="/">Kirjaudu sisään</a> kommentoidaksesi.</p>
+{% endif %}
+{% endblock %}

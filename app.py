@@ -199,20 +199,21 @@ def recipes_page():
         by_type[dish_type] = [r for r in results if r["dish_type"] == dish_type]
     return render_template("recipes.html", by_type=by_type)
 
+def dish_type_page(dish_type, title):
+    results = recipes.get_recipes_by_type(dish_type)
+    return render_template("dish_type.html", recipes=results, title=title)
+
 @app.route("/starters")
 def starters():
-    results = recipes.get_recipes_by_type("Alkuruoka")
-    return render_template("starters.html", recipes=results)
+    return dish_type_page("Alkuruoka", "Alkuruoat")
 
 @app.route("/mains")
 def mains():
-    results = recipes.get_recipes_by_type("Pääruoka")
-    return render_template("mains.html", recipes=results)
+    return dish_type_page("Pääruoka", "Pääruoat")
 
 @app.route("/desserts")
 def desserts():
-    results = recipes.get_recipes_by_type("Jälkiruoka")
-    return render_template("desserts.html", recipes=results)
+    return dish_type_page("Jälkiruoka", "Jälkiruoat")
 
 @app.route("/recipe/<int:recipe_id>")
 def show_recipe(recipe_id):
