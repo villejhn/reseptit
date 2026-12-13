@@ -72,6 +72,9 @@ def get_class_titles():
             titles[str(row["id"])] = title
     return titles
 
+def line_count(text):
+    return text.count("\n") + 1 if text else 0
+
 def read_recipe_form():
     name = request.form["dish_name"].strip()
     ingredients = request.form["ingredients"].strip()
@@ -107,6 +110,13 @@ def read_recipe_form():
             (instructions, 2000, "VIRHE: valmistusohje saa olla enintään 2000 merkkiä"),
             (comment, 2000, "VIRHE: kommentti saa olla enintään 2000 merkkiä")):
         if len(value) > max_length:
+            errors.append(message)
+
+    for value, max_lines, message in (
+            (ingredients, 50, "VIRHE: ainesosissa saa olla enintään 50 riviä"),
+            (instructions, 100, "VIRHE: valmistusohjeessa saa olla enintään 100 riviä"),
+            (comment, 20, "VIRHE: kommentissa saa olla enintään 20 riviä")):
+        if line_count(value) > max_lines:
             errors.append(message)
 
     if errors:
@@ -289,35 +299,21 @@ def desserts(page=1):
 
 @app.route("/recipe/<int:recipe_id>")
 def show_recipe(recipe_id):
-    recipe = recipes.get_recipe(recipe_id)
-    if not recipe:
-        flash("VIRHE: reseptiä ei löytynyt")
-        return redirect("/recipes")
+    recipe = get_existing_recipe(recipe_id)
+    return render_recipe_page(recipe)
+
+def render_recipe_page(recipe, filled_comment="", filled_grade=""):
+    recipe_id = recipe["id"]
     comments = recipes.get_comments(recipe_id)
     summary = recipes.get_rating_summary(recipe_id)
     my_rating = None
     if "user_id" in session:
         my_rating = recipes.get_user_rating(recipe_id, session["user_id"])
+    selected_grade = parse_grade(filled_grade) or my_rating
     return render_template("recipe.html", recipe=recipe, comments=comments,
-                           summary=summary, my_rating=my_rating)
-
-@app.route("/rate/<int:recipe_id>", methods=["POST"])
-def rate_recipe(recipe_id):
-    require_login()
-    check_csrf()
-    recipe = get_existing_recipe(recipe_id)
-    if recipe["user_id"] == session["user_id"]:
-        flash("VIRHE: et voi arvostella omaa reseptiäsi")
-        return redirect("/recipe/" + str(recipe_id))
-
-    grade = request.form.get("grade")
-    if grade not in ("1", "2", "3", "4", "5"):
-        flash("VIRHE: valitse arvosana")
-        return redirect("/recipe/" + str(recipe_id))
-
-    recipes.set_rating(recipe_id, session["user_id"], int(grade))
-    flash("Arvosana tallennettu")
-    return redirect("/recipe/" + str(recipe_id))
+                           summary=summary, my_rating=my_rating,
+                           selected_grade=selected_grade,
+                           filled_comment=filled_comment)
 
 @app.route("/add_recipe", methods=["GET", "POST"])
 def add_recipe():
@@ -419,20 +415,39 @@ def search():
                            page=page, page_count=page_count, page_url=page_url,
                            classes=recipes.get_classes(), **criteria)
 
-@app.route("/add_comment/<int:recipe_id>", methods=["POST"])
-def add_comment(recipe_id):
+@app.route("/review/<int:recipe_id>", methods=["POST"])
+def review_recipe(recipe_id):
     require_login()
     check_csrf()
-    get_existing_recipe(recipe_id)
-    content = request.form["content"].strip()
-    if not content:
-        flash("VIRHE: kommentti ei voi olla tyhjä")
-        return redirect("/recipe/" + str(recipe_id))
+    recipe = get_existing_recipe(recipe_id)
+    grade = request.form.get("grade", "")
+    content = request.form.get("content", "").strip()
+
+    # Arvosana ja kommentti käsitellään toisistaan riippumatta, jotta
+    # kelvollinen arvosana tallentuu, vaikka kommentissa olisi virhe.
+    errors = []
+    if grade and recipe["user_id"] == session["user_id"]:
+        errors.append("VIRHE: et voi arvostella omaa reseptiäsi")
+    elif grade and grade not in ("1", "2", "3", "4", "5"):
+        errors.append("VIRHE: virheellinen arvosana")
+    elif grade and int(grade) != recipes.get_user_rating(recipe_id, session["user_id"]):
+        recipes.set_rating(recipe_id, session["user_id"], int(grade))
+        flash("Arvosana tallennettu")
+
+    if not grade and not content:
+        errors.append("VIRHE: anna arvosana tai kirjoita kommentti")
     if len(content) > 1000:
-        flash("VIRHE: kommentti saa olla enintään 1000 merkkiä")
-        return redirect("/recipe/" + str(recipe_id))
-    recipes.add_comment(recipe_id, session["user_id"], content)
-    flash("Kommentti lisätty onnistuneesti!")
+        errors.append("VIRHE: kommentti saa olla enintään 1000 merkkiä")
+    if line_count(content) > 20:
+        errors.append("VIRHE: kommentissa saa olla enintään 20 riviä")
+    if errors:
+        for error in errors:
+            flash(error)
+        return render_recipe_page(recipe, filled_comment=content, filled_grade=grade)
+
+    if content:
+        recipes.add_comment(recipe_id, session["user_id"], content)
+        flash("Kommentti lisätty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
 @app.route("/delete_comment/<int:comment_id>", methods=["GET", "POST"])
