@@ -164,6 +164,27 @@ textarea {
     box-sizing: border-box;
 }
 
+/* Tekstilaatikkoa voi venyttää vain alaspäin, ja enimmäiskorkeus vastaa
+   kentän rivirajaa: rivit * rivikorkeus + ylä- ja alareunan täyte ja reunaviiva. */
+
+textarea {
+    line-height: 1.5;
+    resize: vertical;
+}
+
+#content,
+#comment {
+    max-height: calc(20 * 1.5rem + 0.8rem + 2px);
+}
+
+#ingredients {
+    max-height: calc(50 * 1.5rem + 0.8rem + 2px);
+}
+
+#instructions {
+    max-height: calc(100 * 1.5rem + 0.8rem + 2px);
+}
+
 input[type="submit"] {
     margin-right: 0.75rem;
     padding: 0.5rem 1.25rem;
