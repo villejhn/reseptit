@@ -12,7 +12,7 @@ app.secret_key = config.secret_key
 def require_login():
     if "user_id" not in session:
         flash("VIRHE: kirjaudu ensin sisään")
-        abort(redirect("/login"))
+        abort(redirect("/"))
 
 def check_csrf():
     token = request.form.get("csrf_token")
