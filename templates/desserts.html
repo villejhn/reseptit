@@ -33,6 +33,7 @@
                   {% else %}
                     ei vielä arvosteluja
                   {% endif %}
+                </p>
                 {% if session["user_id"] == recipe["user_id"] %}
                     <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
                     <form action="/delete_recipe/{{ recipe['id'] }}" method="post" style="display: inline"

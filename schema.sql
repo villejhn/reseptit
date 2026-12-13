@@ -10,6 +10,7 @@ CREATE TABLE recipe (
     user_id INTEGER NOT NULL REFERENCES users(id),
     name TEXT,
     ingredients TEXT,
+    instructions TEXT NOT NULL,
     comment TEXT,
     grade INTEGER
 );

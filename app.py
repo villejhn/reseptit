@@ -40,13 +40,14 @@ def get_own_recipe(recipe_id):
 def read_recipe_form():
     name = request.form["dish_name"].strip()
     ingredients = request.form["ingredients"].strip()
+    instructions = request.form["instructions"].strip()
     comment = request.form["comment"].strip()
     grade = request.form.get("grade")
     dish_type = request.form.get("dish_type")
     diets = request.form.getlist("diet")
 
     filled = {"dish_name": name, "dish_type": dish_type, "diet": diets,
-              "ingredients": ingredients, "comment": comment, "grade": grade}
+              "ingredients": ingredients, "instructions": instructions, "comment": comment, "grade": grade}
 
     valid = {}
     for title, rows in recipes.get_classes().items():
@@ -61,13 +62,17 @@ def read_recipe_form():
         return None, filled, "VIRHE: valitse ruokalaji"
     if any(valid.get(d) != "Ruokavalio" for d in diets):
         abort(400)
+    if len(instructions) > 2000:
+        return None, filled, "VIRHE: valmistusohje saa olla enintään 2000 merkkiä"
+    if not instructions:
+        return None, filled, "VIRHE: valmistusohje puuttuu"
     if not ingredients:
         return None, filled, "VIRHE: ainesosat puuttuvat"
     if grade not in ("1", "2", "3", "4", "5"):
         return None, filled, "VIRHE: valitse arvosana"
 
     class_ids = [int(dish_type)] + sorted({int(d) for d in diets})
-    values = (name, ingredients, comment, int(grade), class_ids)
+    values = (name, ingredients, instructions, comment, int(grade), class_ids)
     return values, filled, None
 
 def age_text(days):
@@ -270,7 +275,7 @@ def edit_recipe(recipe_id):
         filled = {"dish_name": recipe["name"],
                   "dish_type": dish[0] if dish else None,
                   "diet": [str(r["id"]) for r in rows if r["title"] == "Ruokavalio"],
-                  "ingredients": recipe["ingredients"], "comment": recipe["comment"],
+                  "ingredients": recipe["ingredients"], "instructions": recipe["instructions"], "comment": recipe["comment"],
                   "grade": str(recipe["grade"])}
         return render_template("edit_recipe.html", recipe=recipe, filled=filled,
                                classes=recipes.get_classes())
@@ -296,7 +301,7 @@ def delete_recipe(recipe_id):
 def search():
     name = request.args.get("name", "").strip()
     author = request.args.get("author", "").strip()
-    comment = request.args.get("comment", "").strip()
+    questionnaire = request.args.get("questionnaire", "").strip()
     dish_types = [d for d in request.args.getlist("dish_type") if d in recipes.get_values("Ruokalaji")]
     diets = [d for d in request.args.getlist("diet") if d in recipes.get_values("Ruokavalio")]
     grades = [int(g) for g in request.args.getlist("grade") if g in ("1", "2", "3", "4", "5")]
@@ -306,11 +311,11 @@ def search():
     searched = bool(request.args)
     results = []
     if searched:
-        results = recipes.search_recipes(name, author, comment, dish_types, diets,
-                                         grades, user_min, user_max)
+        results = recipes.search_recipes(questionnaire, name, author, dish_types, diets,
+                                 grades, user_min, user_max)
 
     return render_template("search.html", results=results, searched=searched,
-                           name=name, author=author, comment=comment,
+                           name=name, author=author, questionnaire=questionnaire,
                            dish_types=dish_types, diets=diets, grades=grades,
                            user_min=user_min, user_max=user_max, classes=recipes.get_classes())
 

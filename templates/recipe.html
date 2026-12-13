@@ -26,16 +26,9 @@
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
     <p>Ainesosat: {{ recipe["ingredients"] }}</p>
+    <p>Valmistusohje: {{ recipe["instructions"] }}</p>
     <p>Tekijän kommentti: {{ recipe["comment"] }}</p>
 
-    {% if session["user_id"] == recipe["user_id"] %}
-        <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
-        <form action="/delete_recipe/{{ recipe['id'] }}" method="post" style="display: inline"
-              onsubmit="return confirm('Poistetaanko resepti?');">
-            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
-            <input type="submit" value="Poista resepti" />
-        </form>
-    {% endif %}
     <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5</p>
     <p>Tekijän arvosana: {{ recipe["grade"] }}/5</p>
     <p>
@@ -46,6 +39,14 @@
         ei vielä arvosteluja
     {% endif %}
     </p>
+    {% if session["user_id"] == recipe["user_id"] %}
+        <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
+        <form action="/delete_recipe/{{ recipe['id'] }}" method="post" style="display: inline"
+              onsubmit="return confirm('Poistetaanko resepti?');">
+            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
+            <input type="submit" value="Poista resepti" />
+        </form>
+    {% endif %}
 
     {% if session["user_id"] and session["user_id"] != recipe["user_id"] %}
     <form action="/rate/{{ recipe['id'] }}" method="post">

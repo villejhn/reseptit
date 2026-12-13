@@ -11,7 +11,7 @@ DIET_SQL = ("(SELECT COALESCE(group_concat(c.value, ', '), '') FROM recipe_class
             "JOIN classes c ON c.id = rc.class_id "
             "WHERE rc.recipe_id = r.id AND c.title = 'Ruokavalio')")
 
-BASE_SELECT = ("SELECT r.id, r.user_id, r.name, r.ingredients, r.comment, r.grade, "
+BASE_SELECT = ("SELECT r.id, r.user_id, r.name, r.ingredients, r.instructions, r.comment, r.grade, "
                "u.username, "
                + DISH_TYPE_SQL + " AS dish_type, "
                + DIET_SQL + " AS diet, "
@@ -37,10 +37,10 @@ def get_recipe_classes(recipe_id):
                     "JOIN classes c ON c.id = rc.class_id WHERE rc.recipe_id = ?",
                     [recipe_id])
 
-def add_recipe(user_id, name, ingredients, comment, grade, class_ids):
-    db.execute("INSERT INTO recipe (user_id, name, ingredients, comment, grade) "
-               "VALUES (?, ?, ?, ?, ?)",
-               [user_id, name, ingredients, comment, grade])
+def add_recipe(user_id, name, ingredients, instructions, comment, grade, class_ids):
+    db.execute("INSERT INTO recipe (user_id, name, ingredients, instructions, comment, grade) "
+               "VALUES (?, ?, ?, ?, ?, ?)",
+               [user_id, name, ingredients, instructions, comment, grade])
     recipe_id = db.last_insert_id()
     for class_id in class_ids:
         db.execute("INSERT INTO recipe_classes (recipe_id, class_id) VALUES (?, ?)",
@@ -61,9 +61,9 @@ def get_recipes_by_type(dish_type):
 def get_recipes_by_user(user_id):
     return db.query(BASE_SELECT + " WHERE r.user_id = ? ORDER BY r.name", [user_id])
 
-def update_recipe(recipe_id, name, ingredients, comment, grade, class_ids):
-    db.execute("UPDATE recipe SET name = ?, ingredients = ?, comment = ?, grade = ? "
-               "WHERE id = ?", [name, ingredients, comment, grade, recipe_id])
+def update_recipe(recipe_id, name, ingredients, instructions, comment, grade, class_ids):
+    db.execute("UPDATE recipe SET name = ?, ingredients = ?, instructions = ?, comment = ?, grade = ? "
+               "WHERE id = ?", [name, ingredients, instructions, comment, grade, recipe_id])
     db.execute("DELETE FROM recipe_classes WHERE recipe_id = ?", [recipe_id])
     for class_id in class_ids:
         db.execute("INSERT INTO recipe_classes (recipe_id, class_id) VALUES (?, ?)",
@@ -77,10 +77,17 @@ def _has_class(title, count):
 def delete_recipe(recipe_id):
     db.execute("DELETE FROM recipe WHERE id = ?", [recipe_id])
 
-def search_recipes(name="", author="", comment="", dish_types=(), diets=(),
+def search_recipes(questionnaire="", name="", author="", dish_types=(), diets=(),
                    grades=(), user_min=None, user_max=None):
     sql = BASE_SELECT + " WHERE 1 = 1"
     params = []
+
+    if questionnaire:
+        like = "%" + questionnaire.lower() + "%"
+        sql += (" AND (py_lower(r.name) LIKE ?"
+                " OR py_lower(r.ingredients) LIKE ?"
+                " OR py_lower(r.instructions) LIKE ?)")
+        params += [like, like, like]
 
     if name:
         sql += " AND py_lower(r.name) LIKE ?"
@@ -88,9 +95,6 @@ def search_recipes(name="", author="", comment="", dish_types=(), diets=(),
     if author:
         sql += " AND py_lower(u.username) LIKE ?"
         params.append("%" + author.lower() + "%")
-    if comment:
-        sql += " AND py_lower(r.comment) LIKE ?"
-        params.append("%" + comment.lower() + "%")
     if dish_types:
         sql += " AND " + _has_class("Ruokalaji", len(dish_types))
         params += list(dish_types)
