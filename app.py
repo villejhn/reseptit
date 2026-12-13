@@ -298,14 +298,12 @@ def rate_recipe(recipe_id):
     flash("Arvosana tallennettu")
     return redirect("/recipe/" + str(recipe_id))
 
-@app.route("/add_recipe")
+@app.route("/add_recipe", methods=["GET", "POST"])
 def add_recipe():
     require_login()
-    return render_template("add_recipe.html", filled={}, classes=recipes.get_classes())
+    if request.method == "GET":
+        return render_template("add_recipe.html", filled={}, classes=recipes.get_classes())
 
-@app.route("/send", methods=["POST"])
-def send():
-    require_login()
     check_csrf()
     values, filled, error = read_recipe_form()
     if error:

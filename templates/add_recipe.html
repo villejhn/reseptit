@@ -4,7 +4,7 @@
 
 {% block content %}
 <h1>Lisää resepti</h1>
-<form action="/send" method="post">
+<form action="/add_recipe" method="post">
     {% include "recipe_form.html" %}
     <p>
         <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
