@@ -16,6 +16,11 @@ app = Flask(__name__)
 app.secret_key = config.secret_key
 
 PAGE_SIZE = 20
+USERNAME_MIN = 3
+USERNAME_MAX = 20
+PASSWORD_MIN = 4
+PASSWORD_MAX = 100
+SEARCH_TEXT_MAX = 100
 
 # Sivujen latausajan mittaus suuren tietomäärän testausta varten.
 # Ota käyttöön poistamalla kommentit sekä tästä että import-riveiltä.
@@ -58,6 +63,15 @@ def get_own_recipe(recipe_id):
         abort(redirect("/recipe/" + str(recipe_id)))
     return recipe
 
+def get_class_titles():
+    """Palauttaa sanakirjan, jossa luokitteluvaihtoehdon id:n (merkkijonona)
+    arvona on luokittelun nimi, esimerkiksi {"1": "Ruokalaji"}."""
+    titles = {}
+    for title, rows in recipes.get_classes().items():
+        for row in rows:
+            titles[str(row["id"])] = title
+    return titles
+
 def read_recipe_form():
     name = request.form["dish_name"].strip()
     ingredients = request.form["ingredients"].strip()
@@ -71,32 +85,35 @@ def read_recipe_form():
               "ingredients": ingredients, "instructions": instructions,
               "comment": comment, "grade": grade}
 
-    valid = {}
-    for title, rows in recipes.get_classes().items():
-        for c in rows:
-            valid[str(c["id"])] = title
-
-    if not name:
-        return None, filled, "VIRHE: reseptin nimi puuttuu"
-    if len(name) > 70:
-        return None, filled, "VIRHE: reseptin nimi saa olla enintään 70 merkkiä"
-    if valid.get(dish_type) != "Ruokalaji":
-        return None, filled, "VIRHE: valitse ruokalaji"
+    valid = get_class_titles()
     if any(valid.get(d) != "Ruokavalio" for d in diets):
         abort(400)
+
+    errors = []
+    if not name:
+        errors.append("VIRHE: reseptin nimi puuttuu")
+    if valid.get(dish_type) != "Ruokalaji":
+        errors.append("VIRHE: valitse ruokalaji")
     if not ingredients:
-        return None, filled, "VIRHE: ainesosat puuttuvat"
+        errors.append("VIRHE: ainesosat puuttuvat")
     if not instructions:
-        return None, filled, "VIRHE: valmistusohje puuttuu"
-    if max(len(ingredients), len(instructions), len(comment)) > 2000:
-        return None, filled, ("VIRHE: ainesosat, valmistusohje ja kommentti "
-                              "saavat olla kukin enintään 2000 merkkiä")
+        errors.append("VIRHE: valmistusohje puuttuu")
     if grade not in ("1", "2", "3", "4", "5"):
-        return None, filled, "VIRHE: valitse arvosana"
+        errors.append("VIRHE: valitse arvosana")
+
+    for value, max_length, message in (
+            (name, 70, "VIRHE: reseptin nimi saa olla enintään 70 merkkiä"),
+            (ingredients, 2000, "VIRHE: ainesosat saavat olla enintään 2000 merkkiä"),
+            (instructions, 2000, "VIRHE: valmistusohje saa olla enintään 2000 merkkiä"),
+            (comment, 2000, "VIRHE: kommentti saa olla enintään 2000 merkkiä")):
+        if len(value) > max_length:
+            errors.append(message)
+
+    if errors:
+        return None, filled, errors
 
     class_ids = [int(dish_type)] + sorted({int(d) for d in diets})
-    values = (name, ingredients, instructions, comment, int(grade), class_ids)
-    return values, filled, None
+    return (name, ingredients, instructions, comment, int(grade), class_ids), filled, []
 
 def weighted_average(rated_recipes):
     votes = sum(r["rating_count"] for r in rated_recipes)
@@ -144,7 +161,9 @@ def login():
 
     username = request.form["username"].strip()
     password = request.form["password"]
-    user_id = users.check_login(username, password)
+    user_id = None
+    if len(username) <= USERNAME_MAX and len(password) <= PASSWORD_MAX:
+        user_id = users.check_login(username, password)
     if user_id is None:
         flash("VIRHE: virheellinen tunnus tai salasana")
     else:
@@ -168,14 +187,16 @@ def register():
     password2 = request.form["password2"]
     filled = {"username": username}
 
-    if not 3 <= len(username) <= 20:
-        flash("VIRHE: tunnuksen on oltava 3–20 merkkiä pitkä")
-        return render_template("register.html", filled=filled)
-    if len(password1) < 4:
-        flash("VIRHE: salasanan on oltava vähintään 4 merkkiä pitkä")
-        return render_template("register.html", filled=filled)
+    errors = []
+    if not USERNAME_MIN <= len(username) <= USERNAME_MAX:
+        errors.append(f"VIRHE: tunnuksen on oltava {USERNAME_MIN}–{USERNAME_MAX} merkkiä pitkä")
+    if not PASSWORD_MIN <= len(password1) <= PASSWORD_MAX:
+        errors.append(f"VIRHE: salasanan on oltava {PASSWORD_MIN}–{PASSWORD_MAX} merkkiä pitkä")
     if password1 != password2:
-        flash("VIRHE: salasanat eivät täsmää")
+        errors.append("VIRHE: salasanat eivät täsmää")
+    if errors:
+        for error in errors:
+            flash(error)
         return render_template("register.html", filled=filled)
     try:
         users.create_user(username, password1)
@@ -305,9 +326,10 @@ def add_recipe():
         return render_template("add_recipe.html", filled={}, classes=recipes.get_classes())
 
     check_csrf()
-    values, filled, error = read_recipe_form()
-    if error:
-        flash(error)
+    values, filled, errors = read_recipe_form()
+    if errors:
+        for error in errors:
+            flash(error)
         return render_template("add_recipe.html", filled=filled, classes=recipes.get_classes())
     recipe_id = recipes.add_recipe(session["user_id"], *values)
     flash("Resepti lisätty onnistuneesti!")
@@ -330,9 +352,10 @@ def edit_recipe(recipe_id):
                                classes=recipes.get_classes())
 
     check_csrf()
-    values, filled, error = read_recipe_form()
-    if error:
-        flash(error)
+    values, filled, errors = read_recipe_form()
+    if errors:
+        for error in errors:
+            flash(error)
         return render_template("edit_recipe.html", recipe=recipe, filled=filled,
                                classes=recipes.get_classes())
     recipes.update_recipe(recipe_id, *values)
@@ -370,6 +393,14 @@ def search():
     criteria = read_search_criteria()
     searched = bool(request.args)
     results = []
+
+    text_fields = (("name", "reseptin nimi"), ("author", "reseptin tekijä"),
+                   ("keyword", "reseptissä esiintyvä sana"))
+    for key, label in text_fields:
+        if len(criteria[key]) > SEARCH_TEXT_MAX:
+            flash(f"VIRHE: hakuehto {label} saa olla enintään {SEARCH_TEXT_MAX} merkkiä")
+            searched = False
+
     page = request.args.get("page", 1, type=int)
     page_count = 1
     query = urlencode([(key, value) for key, value in request.args.items(multi=True)

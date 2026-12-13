@@ -8,12 +8,12 @@
 <form action="/search" method="get">
     <p>
         <label for="name">Reseptin nimi</label>: <br />
-        <input type="text" name="name" id="name" value="{{ name }}" />
+        <input type="text" name="name" id="name" maxlength="100" value="{{ name }}" />
     </p>
 
     <p>
         <label for="author">Reseptin tekijä</label>: <br />
-        <input type="text" name="author" id="author" value="{{ author }}" />
+        <input type="text" name="author" id="author" maxlength="100" value="{{ author }}" />
     </p>
 
     <p>Ruokalaji:</p>
@@ -66,7 +66,7 @@
 
     <p>
         <label for="keyword">Reseptissä esiintyy</label>: <br />
-        <input type="text" name="keyword" id="keyword" value="{{ keyword }}" />
+        <input type="text" name="keyword" id="keyword" maxlength="100" value="{{ keyword }}" />
     </p>
 
     <p>
