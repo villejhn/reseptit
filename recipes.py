@@ -51,12 +51,22 @@ def get_recipe(recipe_id):
     rows = db.query(BASE_SELECT + " WHERE r.id = ?", [recipe_id])
     return rows[0] if rows else None
 
-def get_all_recipes():
-    return db.query(BASE_SELECT + " ORDER BY total_avg DESC, rating_count DESC, r.name")
+def recipe_count():
+    return db.query("SELECT COUNT(*) FROM recipe")[0][0]
 
-def get_recipes_by_type(dish_type):
-    return db.query(BASE_SELECT + " WHERE " + _has_class("Ruokalaji", 1) + " ORDER BY r.name",
-                    [dish_type])
+def get_all_recipes(page, page_size):
+    sql = (BASE_SELECT + " ORDER BY total_avg DESC, rating_count DESC, r.name"
+           " LIMIT ? OFFSET ?")
+    return db.query(sql, [page_size, page_size * (page - 1)])
+
+def recipe_count_by_type(dish_type):
+    sql = "SELECT COUNT(*) FROM recipe r WHERE " + _has_class("Ruokalaji", 1)
+    return db.query(sql, [dish_type])[0][0]
+
+def get_recipes_by_type(dish_type, page, page_size):
+    sql = (BASE_SELECT + " WHERE " + _has_class("Ruokalaji", 1)
+           + " ORDER BY r.name LIMIT ? OFFSET ?")
+    return db.query(sql, [dish_type, page_size, page_size * (page - 1)])
 
 def get_recipes_by_user(user_id):
     return db.query(BASE_SELECT + " WHERE r.user_id = ? ORDER BY r.name", [user_id])
@@ -78,42 +88,51 @@ def _has_class(title, count):
 def delete_recipe(recipe_id):
     db.execute("DELETE FROM recipe WHERE id = ?", [recipe_id])
 
-def search_recipes(questionnaire="", name="", author="", dish_types=(), diets=(),
-                   grades=(), user_min=None, user_max=None):
-    sql = BASE_SELECT + " WHERE 1 = 1"
+def _search_conditions(criteria):
+    """Muodostaa hakuehdoista WHERE-osan ja sen parametrit."""
+    sql = " WHERE 1 = 1"
     params = []
 
-    if questionnaire:
-        like = "%" + questionnaire.lower() + "%"
+    if criteria["questionnaire"]:
+        like = "%" + criteria["questionnaire"].lower() + "%"
         sql += (" AND (py_lower(r.name) LIKE ?"
                 " OR py_lower(r.ingredients) LIKE ?"
                 " OR py_lower(r.instructions) LIKE ?)")
         params += [like, like, like]
-
-    if name:
+    if criteria["name"]:
         sql += " AND py_lower(r.name) LIKE ?"
-        params.append("%" + name.lower() + "%")
-    if author:
+        params.append("%" + criteria["name"].lower() + "%")
+    if criteria["author"]:
         sql += " AND py_lower(u.username) LIKE ?"
-        params.append("%" + author.lower() + "%")
-    if dish_types:
-        sql += " AND " + _has_class("Ruokalaji", len(dish_types))
-        params += list(dish_types)
-    if grades:
-        sql += " AND ROUND(" + TOTAL_AVG + ") IN (" + ", ".join("?" * len(grades)) + ")"
-        params += list(grades)
-    if user_min is not None:
+        params.append("%" + criteria["author"].lower() + "%")
+    if criteria["dish_types"]:
+        sql += " AND " + _has_class("Ruokalaji", len(criteria["dish_types"]))
+        params += criteria["dish_types"]
+    if criteria["grades"]:
+        sql += (" AND ROUND(" + TOTAL_AVG + ") IN ("
+                + ", ".join("?" * len(criteria["grades"])) + ")")
+        params += criteria["grades"]
+    if criteria["user_min"] is not None:
         sql += " AND " + USER_AVG + " >= ?"
-        params.append(user_min)
-    if user_max is not None:
+        params.append(criteria["user_min"])
+    if criteria["user_max"] is not None:
         sql += " AND " + USER_AVG + " <= ?"
-        params.append(user_max)
-    for diet in diets:
+        params.append(criteria["user_max"])
+    for diet in criteria["diets"]:
         sql += " AND " + _has_class("Ruokavalio", 1)
         params.append(diet)
 
-    sql += " ORDER BY r.name"
-    return db.query(sql, params)
+    return sql, params
+
+def search_count(criteria):
+    where, params = _search_conditions(criteria)
+    sql = "SELECT COUNT(*) FROM recipe r JOIN users u ON u.id = r.user_id" + where
+    return db.query(sql, params)[0][0]
+
+def search_recipes(criteria, page, page_size):
+    where, params = _search_conditions(criteria)
+    sql = BASE_SELECT + where + " ORDER BY r.name LIMIT ? OFFSET ?"
+    return db.query(sql, params + [page_size, page_size * (page - 1)])
 
 def get_rating_summary(recipe_id):
     row = db.query("SELECT AVG(grade) AS average, COUNT(*) AS count "

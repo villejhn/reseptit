@@ -4,12 +4,15 @@
 
 {% block content %}
 <h1>Kaikki reseptit</h1>
-{% for dish_type, items in by_type.items() %}
-<h2>{{ dish_type }} ({{ items | length }})</h2>
-<ol>
-    {% for recipe in items %}
+<p>Reseptit parhausjärjestyksessä kokonaisarvosanan mukaan.</p>
+
+{% include "pagination.html" %}
+
+<ol start="{{ first_rank }}">
+    {% for recipe in recipes %}
     <li>
         <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
+        ({{ recipe["dish_type"] }})
         – {{ "%.1f"|format(recipe["total_avg"]) }}/5
         {% if recipe["rating_count"] %}
         ({{ recipe["rating_count"] }} käyttäjän arvostelua)
@@ -20,5 +23,6 @@
     <li>Ei vielä reseptejä.</li>
     {% endfor %}
 </ol>
-{% endfor %}
+
+{% include "pagination.html" %}
 {% endblock %}

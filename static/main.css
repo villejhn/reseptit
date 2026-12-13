@@ -93,6 +93,17 @@ hr {
     font-size: 0.9rem;
 }
 
+/* Sivutus */
+
+.pagination {
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.pagination a {
+    margin: 0 0.5rem;
+}
+
 /* Lomakkeet */
 
 input[type="text"],

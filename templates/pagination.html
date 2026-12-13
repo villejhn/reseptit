@@ -1,0 +1,13 @@
+{% if page_count > 1 %}
+<p class="pagination">
+    {% if page > 1 %}
+    <a href="{{ page_url }}1">Ensimmäinen</a>
+    <a href="{{ page_url }}{{ page - 1 }}">&laquo; Edellinen</a>
+    {% endif %}
+    Sivu {{ page }}/{{ page_count }}
+    {% if page < page_count %}
+    <a href="{{ page_url }}{{ page + 1 }}">Seuraava &raquo;</a>
+    <a href="{{ page_url }}{{ page_count }}">Viimeinen</a>
+    {% endif %}
+</p>
+{% endif %}

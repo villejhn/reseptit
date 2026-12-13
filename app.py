@@ -1,6 +1,8 @@
+import math
 import secrets
 import sqlite3
 from datetime import datetime
+from urllib.parse import urlencode
 
 from flask import Flask, redirect, render_template, request, session, abort, flash
 
@@ -10,6 +12,8 @@ import recipes
 
 app = Flask(__name__)
 app.secret_key = config.secret_key
+
+PAGE_SIZE = 20
 
 def require_login():
     if "user_id" not in session:
@@ -200,29 +204,48 @@ def show_user(user_id):
                            created=created, age=age_text(user["age_days"]),
                            overall_avg=overall_avg, all_votes=all_votes)
 
-@app.route("/recipes")
-def recipes_page():
-    results = recipes.get_all_recipes()
-    by_type = {}
-    for dish_type in recipes.get_values("Ruokalaji"):
-        by_type[dish_type] = [r for r in results if r["dish_type"] == dish_type]
-    return render_template("recipes.html", by_type=by_type)
+def get_page_count(item_count):
+    return max(math.ceil(item_count / PAGE_SIZE), 1)
 
-def dish_type_page(dish_type, title):
-    results = recipes.get_recipes_by_type(dish_type)
-    return render_template("dish_type.html", recipes=results, title=title)
+@app.route("/recipes")
+@app.route("/recipes/<int:page>")
+def recipes_page(page=1):
+    page_count = get_page_count(recipes.recipe_count())
+    if page < 1:
+        return redirect("/recipes/1")
+    if page > page_count:
+        return redirect("/recipes/" + str(page_count))
+
+    results = recipes.get_all_recipes(page, PAGE_SIZE)
+    return render_template("recipes.html", recipes=results, page=page,
+                           page_count=page_count, first_rank=PAGE_SIZE * (page - 1) + 1,
+                           page_url="/recipes/")
+
+def dish_type_page(dish_type, title, url, page):
+    page_count = get_page_count(recipes.recipe_count_by_type(dish_type))
+    if page < 1:
+        return redirect(url + "/1")
+    if page > page_count:
+        return redirect(url + "/" + str(page_count))
+
+    results = recipes.get_recipes_by_type(dish_type, page, PAGE_SIZE)
+    return render_template("dish_type.html", recipes=results, title=title,
+                           page=page, page_count=page_count, page_url=url + "/")
 
 @app.route("/starters")
-def starters():
-    return dish_type_page("Alkuruoka", "Alkuruoat")
+@app.route("/starters/<int:page>")
+def starters(page=1):
+    return dish_type_page("Alkuruoka", "Alkuruoat", "/starters", page)
 
 @app.route("/mains")
-def mains():
-    return dish_type_page("Pääruoka", "Pääruoat")
+@app.route("/mains/<int:page>")
+def mains(page=1):
+    return dish_type_page("Pääruoka", "Pääruoat", "/mains", page)
 
 @app.route("/desserts")
-def desserts():
-    return dish_type_page("Jälkiruoka", "Jälkiruoat")
+@app.route("/desserts/<int:page>")
+def desserts(page=1):
+    return dish_type_page("Jälkiruoka", "Jälkiruoat", "/desserts", page)
 
 @app.route("/recipe/<int:recipe_id>")
 def show_recipe(recipe_id):
@@ -310,29 +333,43 @@ def delete_recipe(recipe_id):
     flash("Resepti poistettu onnistuneesti!")
     return redirect("/recipes")
 
-@app.route("/search")
-def search():
-    name = request.args.get("name", "").strip()
-    author = request.args.get("author", "").strip()
-    questionnaire = request.args.get("questionnaire", "").strip()
+def read_search_criteria():
     valid_dish_types = recipes.get_values("Ruokalaji")
     valid_diets = recipes.get_values("Ruokavalio")
-    dish_types = [d for d in request.args.getlist("dish_type") if d in valid_dish_types]
-    diets = [d for d in request.args.getlist("diet") if d in valid_diets]
-    grades = [int(g) for g in request.args.getlist("grade") if g in ("1", "2", "3", "4", "5")]
-    user_min = parse_grade(request.args.get("user_min", ""))
-    user_max = parse_grade(request.args.get("user_max", ""))
+    args = request.args
+    return {
+        "name": args.get("name", "").strip(),
+        "author": args.get("author", "").strip(),
+        "questionnaire": args.get("questionnaire", "").strip(),
+        "dish_types": [d for d in args.getlist("dish_type") if d in valid_dish_types],
+        "diets": [d for d in args.getlist("diet") if d in valid_diets],
+        "grades": [int(g) for g in args.getlist("grade") if g in ("1", "2", "3", "4", "5")],
+        "user_min": parse_grade(args.get("user_min", "")),
+        "user_max": parse_grade(args.get("user_max", "")),
+    }
 
+@app.route("/search")
+def search():
+    criteria = read_search_criteria()
     searched = bool(request.args)
     results = []
+    page = request.args.get("page", 1, type=int)
+    page_count = 1
+    query = urlencode([(key, value) for key, value in request.args.items(multi=True)
+                       if key != "page"])
+    page_url = "/search?" + query + "&page="
+
     if searched:
-        results = recipes.search_recipes(questionnaire, name, author, dish_types, diets,
-                                 grades, user_min, user_max)
+        page_count = get_page_count(recipes.search_count(criteria))
+        if page < 1:
+            return redirect(page_url + "1")
+        if page > page_count:
+            return redirect(page_url + str(page_count))
+        results = recipes.search_recipes(criteria, page, PAGE_SIZE)
 
     return render_template("search.html", results=results, searched=searched,
-                           name=name, author=author, questionnaire=questionnaire,
-                           dish_types=dish_types, diets=diets, grades=grades,
-                           user_min=user_min, user_max=user_max, classes=recipes.get_classes())
+                           page=page, page_count=page_count, page_url=page_url,
+                           classes=recipes.get_classes(), **criteria)
 
 @app.route("/add_comment/<int:recipe_id>", methods=["POST"])
 def add_comment(recipe_id):
