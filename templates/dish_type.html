@@ -6,7 +6,7 @@
 <h1>{{ title }}</h1>
 
 {% for recipe in recipes %}
-<div>
+<div class="card">
     <h2><a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a></h2>
     <h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
@@ -25,7 +25,6 @@
     <a href="/delete_recipe/{{ recipe['id'] }}">Poista</a>
     {% endif %}
 </div>
-<hr />
 {% else %}
 <p>Ei vielä reseptejä.</p>
 {% endfor %}

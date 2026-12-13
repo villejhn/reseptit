@@ -48,14 +48,15 @@
 <h2>Keskustelu</h2>
 
 {% for c in comments %}
-<div>
-    <p><strong><a href="/user/{{ c['user_id'] }}">{{ c["username"] }}</a></strong> ({{ c["sent_at"] }})</p>
-    <p style="white-space: pre-line">{{ c["content"] }}</p>
+<div class="card">
+    <p class="meta">
+        <strong><a href="/user/{{ c['user_id'] }}">{{ c["username"] }}</a></strong> {{ c["sent_at"] }}
+    </p>
+    <p class="text">{{ c["content"] }}</p>
     {% if session["user_id"] == c["user_id"] %}
     <p><a href="/delete_comment/{{ c['id'] }}">Poista kommentti</a></p>
     {% endif %}
 </div>
-<hr />
 {% else %}
 <p>Ei vielä kommentteja.</p>
 {% endfor %}

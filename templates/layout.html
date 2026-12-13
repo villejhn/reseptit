@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/static/main.css" />
     <title>{% block title %}{% endblock %} – Reseptit</title>
 </head>
 
@@ -24,11 +26,11 @@
         {% endif %}
     </nav>
 
-    {% for message in get_flashed_messages() %}
-    <p class="message">{{ message }}</p>
-    {% endfor %}
-
     <main>
+        {% for message in get_flashed_messages() %}
+        <p class="message">{{ message }}</p>
+        {% endfor %}
+
         {% block content %}{% endblock %}
     </main>
 </body>
