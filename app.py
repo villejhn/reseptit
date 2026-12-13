@@ -289,9 +289,12 @@ def edit_recipe(recipe_id):
     flash("Resepti päivitetty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
-@app.route("/delete_recipe/<int:recipe_id>", methods=["POST"])
+@app.route("/delete_recipe/<int:recipe_id>", methods=["GET", "POST"])
 def delete_recipe(recipe_id):
-    get_own_recipe(recipe_id)
+    recipe = get_own_recipe(recipe_id)
+    if request.method == "GET":
+        return render_template("delete_recipe.html", recipe=recipe)
+
     check_csrf()
     recipes.delete_recipe(recipe_id)
     flash("Resepti poistettu onnistuneesti!")
@@ -335,10 +338,9 @@ def add_comment(recipe_id):
     flash("Kommentti lisätty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
-@app.route("/delete_comment/<int:comment_id>", methods=["POST"])
+@app.route("/delete_comment/<int:comment_id>", methods=["GET", "POST"])
 def delete_comment(comment_id):
     require_login()
-    check_csrf()
     comment = recipes.get_comment(comment_id)
     if not comment:
         flash("VIRHE: kommenttia ei löytynyt")
@@ -346,6 +348,10 @@ def delete_comment(comment_id):
     if comment["user_id"] != session["user_id"]:
         flash("VIRHE: voit poistaa vain omia kommenttejasi")
         return redirect("/recipe/" + str(comment["recipe_id"]))
+    if request.method == "GET":
+        return render_template("delete_comment.html", comment=comment)
+
+    check_csrf()
     recipes.delete_comment(comment_id)
     flash("Kommentti poistettu onnistuneesti!")
     return redirect("/recipe/" + str(comment["recipe_id"]))

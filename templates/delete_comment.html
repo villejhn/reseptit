@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Poista kommentti</title>
+</head>
+
+<body>
+    <h1>Poista kommentti</h1>
+    <p>Haluatko varmasti poistaa kommentin?</p>
+    <p style="white-space: pre-line">{{ comment["content"] }}</p>
+    <form action="/delete_comment/{{ comment['id'] }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
+        <input type="submit" value="Poista" />
+        <a href="/recipe/{{ comment['recipe_id'] }}">Peruuta</a>
+    </form>
+</body>
+
+</html>

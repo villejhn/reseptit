@@ -141,7 +141,8 @@ def get_comments(recipe_id):
         "WHERE c.recipe_id = ? ORDER BY c.id", [recipe_id])
 
 def get_comment(comment_id):
-    rows = db.query("SELECT id, recipe_id, user_id FROM comments WHERE id = ?", [comment_id])
+    rows = db.query("SELECT id, recipe_id, user_id, content FROM comments WHERE id = ?",
+                    [comment_id])
     return rows[0] if rows else None
 
 def add_comment(recipe_id, user_id, content):

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Poista resepti</title>
+</head>
+
+<body>
+    <h1>Poista resepti</h1>
+    <p>Haluatko varmasti poistaa reseptin <b>{{ recipe["name"] }}</b>?</p>
+    <form action="/delete_recipe/{{ recipe['id'] }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
+        <input type="submit" value="Poista" />
+        <a href="/recipe/{{ recipe['id'] }}">Peruuta</a>
+    </form>
+</body>
+
+</html>

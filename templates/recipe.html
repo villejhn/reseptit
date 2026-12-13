@@ -41,11 +41,7 @@
     </p>
     {% if session["user_id"] == recipe["user_id"] %}
         <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
-        <form action="/delete_recipe/{{ recipe['id'] }}" method="post" style="display: inline"
-              onsubmit="return confirm('Poistetaanko resepti?');">
-            <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
-            <input type="submit" value="Poista resepti" />
-        </form>
+        <a href="/delete_recipe/{{ recipe['id'] }}">Poista resepti</a>
     {% endif %}
 
     {% if session["user_id"] and session["user_id"] != recipe["user_id"] %}
@@ -77,11 +73,7 @@
             <p><strong><a href="/user/{{ c['user_id'] }}">{{ c["username"] }}</a></strong> ({{ c["sent_at"] }})</p>
             <p style="white-space: pre-line">{{ c["content"] }}</p>
             {% if session["user_id"] == c["user_id"] %}
-                <form action="/delete_comment/{{ c['id'] }}" method="post"
-                      onsubmit="return confirm('Poistetaanko kommentti?');">
-                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
-                    <input type="submit" value="Poista kommentti" />
-                </form>
+                <p><a href="/delete_comment/{{ c['id'] }}">Poista kommentti</a></p>
             {% endif %}
         </div>
         <hr />

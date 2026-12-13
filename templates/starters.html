@@ -36,11 +36,7 @@
                 </p>
                 {% if session["user_id"] == recipe["user_id"] %}
                     <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
-                    <form action="/delete_recipe/{{ recipe['id'] }}" method="post" style="display: inline"
-                          onsubmit="return confirm('Poistetaanko resepti?');">
-                    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
-                    <input type="submit" value="Poista resepti" />
-                </form>
+                    <a href="/delete_recipe/{{ recipe['id'] }}">Poista</a>
             {% endif %}
             </div>
             <hr />
