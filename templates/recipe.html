@@ -7,9 +7,19 @@
 <h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
 <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
 <p>Ruokavalio: {{ recipe["diet"] }}</p>
-<p>Ainesosat: {{ recipe["ingredients"] }}</p>
-<p>Valmistusohje: {{ recipe["instructions"] }}</p>
-<p>Tekijän kommentti: {{ recipe["comment"] }}</p>
+
+<h2>Ainesosat</h2>
+<p class="text">{{ recipe["ingredients"] }}</p>
+
+<h2>Valmistusohje</h2>
+<p class="text">{{ recipe["instructions"] }}</p>
+
+{% if recipe["comment"] %}
+<h2>Tekijän kommentti</h2>
+<p class="text">{{ recipe["comment"] }}</p>
+{% endif %}
+
+<h2>Arvosanat</h2>
 
 <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5</p>
 <p>Tekijän arvosana: {{ recipe["grade"] }}/5</p>
@@ -33,8 +43,10 @@
     <p>
         {% if my_rating %}Sinun arvosanasi:{% else %}Anna arvosana:{% endif %}
         {% for i in range(1, 6) %}
-        <input type="radio" name="grade" value="{{ i }}"
-            {% if my_rating == i %}checked{% endif %} /> {{ i }}
+        <label>
+            <input type="radio" name="grade" value="{{ i }}"
+                {% if my_rating == i %}checked{% endif %} /> {{ i }}
+        </label>
         {% endfor %}
         <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
         <input type="submit" value="Tallenna arvosana" />
@@ -64,8 +76,8 @@
 {% if session["user_id"] %}
 <form action="/add_comment/{{ recipe['id'] }}" method="post">
     <p>
-        Uusi kommentti: <br />
-        <textarea name="content" rows="4" cols="50" maxlength="1000" required></textarea>
+        <label for="content">Uusi kommentti</label>: <br />
+        <textarea name="content" id="content" rows="4" cols="50" maxlength="1000" required></textarea>
     </p>
     <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}" />
     <input type="submit" value="Lähetä kommentti" />

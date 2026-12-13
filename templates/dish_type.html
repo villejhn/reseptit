@@ -10,8 +10,8 @@
     <h2><a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a></h2>
     <h3>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h3>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
-    <p>Ainesosat: {{ recipe["ingredients"] }}</p>
-    <p>Kommentti: {{ recipe["comment"] }}</p>
+    <p class="text">Ainesosat: {{ recipe["ingredients"] }}</p>
+    <p class="text">Kommentti: {{ recipe["comment"] }}</p>
     <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5</p>
     <p>Käyttäjien arvosana:
         {% if recipe["rating_count"] %}

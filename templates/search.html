@@ -7,50 +7,56 @@
 
 <form action="/search" method="get">
     <p>
-        Reseptin nimi: <br />
-        <input type="text" name="name" value="{{ name }}" />
+        <label for="name">Reseptin nimi</label>: <br />
+        <input type="text" name="name" id="name" value="{{ name }}" />
     </p>
 
     <p>
-        Reseptin tekijä: <br />
-        <input type="text" name="author" value="{{ author }}" />
+        <label for="author">Reseptin tekijä</label>: <br />
+        <input type="text" name="author" id="author" value="{{ author }}" />
     </p>
 
     <p>Ruokalaji:</p>
     <p>
         {% for c in classes["Ruokalaji"] %}
-        <input type="checkbox" name="dish_type" value="{{ c['value'] }}"
-            {% if c['value'] in dish_types %}checked{% endif %} /> {{ c["value"] }}
+        <label>
+            <input type="checkbox" name="dish_type" value="{{ c['value'] }}"
+                {% if c['value'] in dish_types %}checked{% endif %} /> {{ c["value"] }}
+        </label>
         {% endfor %}
     </p>
 
     <p>Ruokavalio:</p>
     <p>
         {% for c in classes["Ruokavalio"] %}
-        <input type="checkbox" name="diet" value="{{ c['value'] }}"
-            {% if c['value'] in diets %}checked{% endif %} /> {{ c["value"] }}
+        <label>
+            <input type="checkbox" name="diet" value="{{ c['value'] }}"
+                {% if c['value'] in diets %}checked{% endif %} /> {{ c["value"] }}
+        </label>
         {% endfor %}
     </p>
 
     <p>Arvosana (kokonaisarvosana pyöristettynä, voit valita useita):</p>
     <p>
         {% for i in range(1, 6) %}
-        <input type="checkbox" name="grade" value="{{ i }}"
-            {% if i in grades %}checked{% endif %} /> {{ i }}
+        <label>
+            <input type="checkbox" name="grade" value="{{ i }}"
+                {% if i in grades %}checked{% endif %} /> {{ i }}
+        </label>
         {% endfor %}
     </p>
 
     <p>
         Käyttäjien antama keskiarvo:
-        vähintään
-        <select name="user_min">
+        <label for="user_min">vähintään</label>
+        <select name="user_min" id="user_min">
             <option value="">-</option>
             {% for i in range(1, 6) %}
             <option value="{{ i }}" {% if user_min == i %}selected{% endif %}>{{ i }}</option>
             {% endfor %}
         </select>
-        enintään
-        <select name="user_max">
+        <label for="user_max">enintään</label>
+        <select name="user_max" id="user_max">
             <option value="">-</option>
             {% for i in range(1, 6) %}
             <option value="{{ i }}" {% if user_max == i %}selected{% endif %}>{{ i }}</option>
@@ -59,8 +65,8 @@
     </p>
 
     <p>
-        Reseptissä esiintyy: <br />
-        <input type="text" name="questionnaire" value="{{ questionnaire }}" />
+        <label for="questionnaire">Reseptissä esiintyy</label>: <br />
+        <input type="text" name="questionnaire" id="questionnaire" value="{{ questionnaire }}" />
     </p>
 
     <p>
@@ -77,8 +83,8 @@
     <h4>Reseptin tekijä: <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a></h4>
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
-    <p>Ainesosat: {{ recipe["ingredients"] }}</p>
-    <p>Kommentti: {{ recipe["comment"] }}</p>
+    <p class="text">Ainesosat: {{ recipe["ingredients"] }}</p>
+    <p class="text">Kommentti: {{ recipe["comment"] }}</p>
     <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5
         (tekijä {{ recipe["grade"] }}/5,
         {% if recipe["rating_count"] %}
