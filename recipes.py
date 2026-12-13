@@ -94,8 +94,8 @@ def _search_conditions(criteria):
     sql = " WHERE 1 = 1"
     params = []
 
-    if criteria["questionnaire"]:
-        like = "%" + criteria["questionnaire"].lower() + "%"
+    if criteria["keyword"]:
+        like = "%" + criteria["keyword"].lower() + "%"
         sql += (" AND (py_lower(r.name) LIKE ?"
                 " OR py_lower(r.ingredients) LIKE ?"
                 " OR py_lower(r.instructions) LIKE ?)")

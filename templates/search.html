@@ -65,8 +65,8 @@
     </p>
 
     <p>
-        <label for="questionnaire">Reseptissä esiintyy</label>: <br />
-        <input type="text" name="questionnaire" id="questionnaire" value="{{ questionnaire }}" />
+        <label for="keyword">Reseptissä esiintyy</label>: <br />
+        <input type="text" name="keyword" id="keyword" value="{{ keyword }}" />
     </p>
 
     <p>
@@ -85,7 +85,7 @@
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
     <p class="text">Ainesosat: {{ recipe["ingredients"] }}</p>
-    <p class="text">Kommentti: {{ recipe["comment"] }}</p>
+    <p class="text">Tekijän kommentti: {{ recipe["comment"] }}</p>
     <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5
         (tekijä {{ recipe["grade"] }}/5,
         {% if recipe["rating_count"] %}

@@ -359,7 +359,7 @@ def read_search_criteria():
     return {
         "name": args.get("name", "").strip(),
         "author": args.get("author", "").strip(),
-        "questionnaire": args.get("questionnaire", "").strip(),
+        "keyword": args.get("keyword", "").strip(),
         "dish_types": [d for d in args.getlist("dish_type") if d in valid_dish_types],
         "diets": [d for d in args.getlist("diet") if d in valid_diets],
         "grades": [int(g) for g in args.getlist("grade") if g in ("1", "2", "3", "4", "5")],
