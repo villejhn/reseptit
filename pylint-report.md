@@ -33,11 +33,11 @@ app.py:312:0: C0116: Missing function or method docstring (missing-function-docs
 app.py:316:0: C0116: Missing function or method docstring (missing-function-docstring)
 app.py:330:0: C0116: Missing function or method docstring (missing-function-docstring)
 app.py:346:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:373:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:383:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:399:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:430:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:468:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:381:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:395:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:411:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:442:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:480:0: C0116: Missing function or method docstring (missing-function-docstring)
 ************* Module config
 config.py:1:0: C0114: Missing module docstring (missing-module-docstring)
 config.py:1:0: C0103: Constant name "secret_key" doesn't conform to UPPER_CASE naming style (invalid-name)
@@ -85,7 +85,7 @@ users.py:10:0: C0116: Missing function or method docstring (missing-function-doc
 users.py:13:0: C0116: Missing function or method docstring (missing-function-docstring)
 
 ----------------------------------------------------------------------
-Your code has been rated at 8.52/10 -- below fail-under threshold (10)
+Your code has been rated at 8.54/10 -- below fail-under threshold (10)
 ```
 
 Käydään seuraavaksi läpi tarkemmin raportin sisältö ja perustellaan, miksi kyseisiä asioita ei ole korjattu sovelluksessa.
