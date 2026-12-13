@@ -54,6 +54,15 @@ def get_recipe(recipe_id):
 def recipe_count():
     return db.query("SELECT COUNT(*) FROM recipe")[0][0]
 
+def comment_count():
+    return db.query("SELECT COUNT(*) FROM comments")[0][0]
+
+def rating_count():
+    return db.query("SELECT COUNT(*) FROM ratings")[0][0]
+
+def get_newest_recipes(limit):
+    return db.query(BASE_SELECT + " ORDER BY r.id DESC LIMIT ?", [limit])
+
 def get_all_recipes(page, page_size):
     sql = (BASE_SELECT + " ORDER BY total_avg DESC, rating_count DESC, r.name"
            " LIMIT ? OFFSET ?")

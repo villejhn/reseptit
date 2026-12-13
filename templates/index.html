@@ -6,22 +6,67 @@
 <h1>Reseptit</h1>
 <p>Jaa ruokareseptejäsi, arvostele muiden reseptejä ja keskustele niistä.</p>
 
+<ul class="statistics">
+    <li><b>{{ statistics["recipes"] }}</b>
+        {{ "resepti" if statistics["recipes"] == 1 else "reseptiä" }}</li>
+    <li><b>{{ statistics["users"] }}</b>
+        {{ "käyttäjä" if statistics["users"] == 1 else "käyttäjää" }}</li>
+    <li><b>{{ statistics["comments"] }}</b>
+        {{ "kommentti" if statistics["comments"] == 1 else "kommenttia" }}</li>
+    <li><b>{{ statistics["ratings"] }}</b>
+        {{ "arvostelu" if statistics["ratings"] == 1 else "arvostelua" }}</li>
+</ul>
+
 {% if session["user_id"] %}
-<p>Olet kirjautunut käyttäjänä {{ session["username"] }}.</p>
-<p><a href="/logout">Kirjaudu ulos</a></p>
+<p>Olet kirjautunut käyttäjänä {{ session["username"] }}.
+    <a href="/add_recipe">Lisää uusi resepti</a> tai <a href="/logout">kirjaudu ulos</a>.</p>
 {% else %}
-<h2>Kirjaudu sisään</h2>
-<form action="/login" method="post">
-    <p>
-        <label for="username">Tunnus</label>: <br />
-        <input type="text" name="username" id="username" maxlength="20" />
-    </p>
-    <p>
-        <label for="password">Salasana</label>: <br />
-        <input type="password" name="password" id="password" maxlength="100" />
-    </p>
-    <input type="submit" value="Kirjaudu" />
-</form>
-<p>Eikö sinulla ole tunnusta? <a href="/register">Rekisteröidy</a></p>
+<div class="card">
+    <h2>Kirjaudu sisään</h2>
+    <form action="/login" method="post">
+        <p>
+            <label for="username">Tunnus</label>: <br />
+            <input type="text" name="username" id="username" maxlength="20"
+                value="{{ filled_username }}" />
+        </p>
+        <p>
+            <label for="password">Salasana</label>: <br />
+            <input type="password" name="password" id="password" maxlength="100" />
+        </p>
+        <input type="submit" value="Kirjaudu" />
+    </form>
+    <p>Eikö sinulla ole tunnusta? <a href="/register">Rekisteröidy</a></p>
+</div>
 {% endif %}
+
+<div class="columns">
+    <div>
+        <h2>Parhaiten arvioidut</h2>
+        <ol>
+            {% for recipe in best_recipes %}
+            <li>
+                <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
+                – {{ "%.1f"|format(recipe["total_avg"]) }}/5
+            </li>
+            {% else %}
+            <li>Ei vielä reseptejä.</li>
+            {% endfor %}
+        </ol>
+        <p><a href="/recipes">Kaikki reseptit &raquo;</a></p>
+    </div>
+    <div>
+        <h2>Uusimmat reseptit</h2>
+        <ul>
+            {% for recipe in newest_recipes %}
+            <li>
+                <a href="/recipe/{{ recipe['id'] }}">{{ recipe["name"] }}</a>
+                ({{ recipe["dish_type"] }})
+                – <a href="/user/{{ recipe['user_id'] }}">{{ recipe["username"] }}</a>
+            </li>
+            {% else %}
+            <li>Ei vielä reseptejä.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
 {% endblock %}

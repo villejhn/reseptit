@@ -162,7 +162,17 @@ def bad_request(_error):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_front_page()
+
+def render_front_page(filled_username=""):
+    statistics = {"recipes": recipes.recipe_count(),
+                  "users": users.user_count(),
+                  "comments": recipes.comment_count(),
+                  "ratings": recipes.rating_count()}
+    return render_template("index.html", statistics=statistics,
+                           best_recipes=recipes.get_all_recipes(1, 5),
+                           newest_recipes=recipes.get_newest_recipes(5),
+                           filled_username=filled_username)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -176,10 +186,11 @@ def login():
         user_id = users.check_login(username, password)
     if user_id is None:
         flash("VIRHE: virheellinen tunnus tai salasana")
-    else:
-        session["user_id"] = user_id
-        session["username"] = username
-        session["csrf_token"] = secrets.token_hex(16)
+        return render_front_page(filled_username=username)
+
+    session["user_id"] = user_id
+    session["username"] = username
+    session["csrf_token"] = secrets.token_hex(16)
     return redirect("/")
 
 @app.route("/logout")
@@ -435,7 +446,10 @@ def review_recipe(recipe_id):
         flash("Arvosana tallennettu")
 
     if not grade and not content:
-        errors.append("VIRHE: anna arvosana tai kirjoita kommentti")
+        if recipe["user_id"] == session["user_id"]:
+            errors.append("VIRHE: kommentti ei voi olla tyhjä")
+        else:
+            errors.append("VIRHE: anna arvosana tai kirjoita kommentti")
     if len(content) > 1000:
         errors.append("VIRHE: kommentti saa olla enintään 1000 merkkiä")
     if line_count(content) > 20:

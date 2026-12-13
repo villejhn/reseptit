@@ -7,6 +7,9 @@ def create_user(username, password):
                "VALUES (?, ?, datetime('now'))",
                [username, password_hash])
 
+def user_count():
+    return db.query("SELECT COUNT(*) FROM users")[0][0]
+
 def get_user(user_id):
     rows = db.query(
         "SELECT id, username, "

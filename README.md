@@ -7,6 +7,7 @@ Reseptit on sovellus, jossa käyttäjät jakavat ruokareseptejä, arvostelevat n
 * Käyttäjä pystyy luomaan tunnuksen ja kirjautumaan sisään sovellukseen.
 * Käyttäjä pystyy lisäämään reseptejä sekä muokkaamaan ja poistamaan omia reseptejään.
 * Reseptissä lukee nimi, tarvittavat ainekset ja valmistusohje. Lisäksi tekijä antaa reseptille oman arvosanan (1–5) ja voi kirjoittaa siihen kommentin.
+* Etusivulla näkyvät sovelluksen tilastot (reseptien, käyttäjien, kommenttien ja arvostelujen määrä) sekä viisi parhaiten arvioitua ja viisi uusinta reseptiä.
 * Käyttäjä näkee sovellukseen lisätyt reseptit. Ne näytetään ruokalajeittain parhausjärjestyksessä, ja jokaiselle ruokalajille on myös oma sivunsa.
 * Käyttäjä pystyy etsimään reseptejä seuraavilla ehdoilla:
   * nimi
