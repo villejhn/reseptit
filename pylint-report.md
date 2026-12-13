@@ -5,39 +5,37 @@ Pylint antaa seuraavan raportin sovelluksesta:
 ```
 ************* Module app
 app.py:1:0: C0114: Missing module docstring (missing-module-docstring)
-app.py:33:0: C0116: Missing function or method docstring (missing-function-docstring)
 app.py:38:0: C0116: Missing function or method docstring (missing-function-docstring)
 app.py:43:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:46:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:53:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:61:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:61:0: R0911: Too many return statements (8/6) (too-many-return-statements)
-app.py:101:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:108:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:123:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:129:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:133:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:137:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:141:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:157:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:162:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:189:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:226:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:231:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:243:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:256:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:261:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:266:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:270:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:284:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:302:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:307:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:319:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:345:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:355:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:371:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:394:0: C0116: Missing function or method docstring (missing-function-docstring)
-app.py:410:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:48:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:51:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:58:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:75:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:118:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:125:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:140:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:146:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:150:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:154:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:158:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:176:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:181:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:210:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:247:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:252:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:264:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:277:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:282:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:287:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:291:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:305:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:323:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:339:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:366:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:376:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:392:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:423:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:439:0: C0116: Missing function or method docstring (missing-function-docstring)
 ************* Module config
 config.py:1:0: C0114: Missing module docstring (missing-module-docstring)
 config.py:1:0: C0103: Constant name "secret_key" doesn't conform to UPPER_CASE naming style (invalid-name)
@@ -81,7 +79,7 @@ users.py:4:0: C0116: Missing function or method docstring (missing-function-docs
 users.py:10:0: C0116: Missing function or method docstring (missing-function-docstring)
 
 ----------------------------------------------------------------------
-Your code has been rated at 8.48/10 -- below fail-under threshold (10)
+Your code has been rated at 8.58/10 -- below fail-under threshold (10)
 ```
 
 Käydään seuraavaksi läpi tarkemmin raportin sisältö ja perustellaan, miksi kyseisiä asioita ei ole korjattu sovelluksessa.
@@ -92,20 +90,10 @@ Suurin osa raportin ilmoituksista on seuraavan tyyppisiä:
 
 ```
 app.py:1:0: C0114: Missing module docstring (missing-module-docstring)
-app.py:33:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:38:0: C0116: Missing function or method docstring (missing-function-docstring)
 ```
 
 Nämä ilmoitukset tarkoittavat, että moduuleissa ja funktioissa ei ole docstring-kommentteja. Sovelluksen kehityksessä on tehty tietoinen päätös olla käyttämättä docstring-kommentteja. Moduulien ja funktioiden nimet on pyritty valitsemaan niin, että ne kertovat itsessään, mitä moduuli tai funktio tekee (esimerkiksi `get_recipe`, `delete_comment` ja `check_csrf`).
-
-## Liian monta return-komentoa
-
-Raportissa on seuraava ilmoitus:
-
-```
-app.py:61:0: R0911: Too many return statements (8/6) (too-many-return-statements)
-```
-
-Ilmoitus koskee funktiota `read_recipe_form`, joka lukee ja tarkastaa reseptilomakkeen tiedot. Funktio tarkastaa kentät yksi kerrallaan ja palauttaa virheviestin heti, kun se löytää ensimmäisen virheellisen kentän. Tämän vuoksi funktiossa on monta `return`-komentoa. Tarkastukset voisi koota esimerkiksi listaan, mutta nykyinen tapa on selkeä: jokainen tarkastus ja sitä vastaava virheviesti näkyvät suoraan peräkkäin, ja funktion lukija näkee helposti, missä järjestyksessä kentät tarkastetaan.
 
 ## Liian monta parametria
 
@@ -131,3 +119,7 @@ config.py:1:0: C0103: Constant name "secret_key" doesn't conform to UPPER_CASE n
 ```
 
 Tämä ilmoitus tarkoittaa, että Pylint tulkitsee muuttujan `secret_key` vakioksi, jonka nimen tulisi olla kirjoitettu suurilla kirjaimilla. Tässä tapauksessa nimi `secret_key` on kuitenkin kurssimateriaalin mukainen, ja pienillä kirjaimilla kirjoitettu nimi on yhtenäinen sovelluksen muun nimeämisen kanssa.
+
+## Korjatut ilmoitukset
+
+Pylintin palautteen perusteella sovellukseen tehtiin myös korjauksia. Esimerkiksi aiemmin raportissa oli ilmoitus `too-many-return-statements` funktiosta `read_recipe_form`, joka palautti virheviestin heti ensimmäisestä virheellisestä kentästä. Funktio muutettiin keräämään kaikki virheet listaan, jolloin käyttäjälle voidaan näyttää kaikki lomakkeen virheet kerralla ja ilmoitus poistui. Samoin funktion `search_recipes` parametrit koottiin sanakirjaan (ks. edellä), ja lisäksi korjattiin muun muassa liian pitkät rivit, vaarallinen oletusarvo `params=[]` sekä import-lauseiden järjestys.
