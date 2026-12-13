@@ -85,7 +85,9 @@
     <p>Ruokalaji: {{ recipe["dish_type"] }}</p>
     <p>Ruokavalio: {{ recipe["diet"] }}</p>
     <p class="text">Ainesosat: {{ recipe["ingredients"] }}</p>
+    {% if recipe["comment"] %}
     <p class="text">Tekijän kommentti: {{ recipe["comment"] }}</p>
+    {% endif %}
     <p>Arvosana: {{ "%.1f"|format(recipe["total_avg"]) }}/5
         (tekijä {{ recipe["grade"] }}/5,
         {% if recipe["rating_count"] %}
