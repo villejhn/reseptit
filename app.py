@@ -84,12 +84,13 @@ def read_recipe_form():
         return None, filled, "VIRHE: valitse ruokalaji"
     if any(valid.get(d) != "Ruokavalio" for d in diets):
         abort(400)
-    if len(instructions) > 2000:
-        return None, filled, "VIRHE: valmistusohje saa olla enintään 2000 merkkiä"
-    if not instructions:
-        return None, filled, "VIRHE: valmistusohje puuttuu"
     if not ingredients:
         return None, filled, "VIRHE: ainesosat puuttuvat"
+    if not instructions:
+        return None, filled, "VIRHE: valmistusohje puuttuu"
+    if max(len(ingredients), len(instructions), len(comment)) > 2000:
+        return None, filled, ("VIRHE: ainesosat, valmistusohje ja kommentti "
+                              "saavat olla kukin enintään 2000 merkkiä")
     if grade not in ("1", "2", "3", "4", "5"):
         return None, filled, "VIRHE: valitse arvosana"
 
@@ -136,8 +137,11 @@ def bad_request(_error):
 def index():
     return render_template("index.html")
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "GET":
+        return redirect("/")
+
     username = request.form["username"].strip()
     password = request.form["password"]
     user_id = users.check_login(username, password)
@@ -164,11 +168,11 @@ def register():
     password2 = request.form["password2"]
     filled = {"username": username}
 
-    if len(username) < 3:
-        flash("VIRHE: tunnuksen on oltava vähintään 3 merkkiä pitkä")
+    if not 3 <= len(username) <= 20:
+        flash("VIRHE: tunnuksen on oltava 3–20 merkkiä pitkä")
         return render_template("register.html", filled=filled)
-    if len(username) > 20:
-        flash("VIRHE: tunnuksen on oltava enintään 20 merkkiä pitkä")
+    if len(password1) < 4:
+        flash("VIRHE: salasanan on oltava vähintään 4 merkkiä pitkä")
         return render_template("register.html", filled=filled)
     if password1 != password2:
         flash("VIRHE: salasanat eivät täsmää")
