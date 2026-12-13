@@ -8,7 +8,7 @@ def get_connection():
     con.create_function("py_lower", 1, lambda s: s.lower() if s is not None else None)
     return con
 
-def execute(sql, params=[]):
+def execute(sql, params=()):
     con = get_connection()
     try:
         result = con.execute(sql, params)
@@ -18,10 +18,11 @@ def execute(sql, params=[]):
         con.close()
 
 def last_insert_id():
-    return g.last_insert_id    
-    
-def query(sql, params=[]):
+    return g.last_insert_id
+
+def query(sql, params=()):
     con = get_connection()
-    result = con.execute(sql, params).fetchall()
-    con.close()
-    return result
+    try:
+        return con.execute(sql, params).fetchall()
+    finally:
+        con.close()

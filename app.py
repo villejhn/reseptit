@@ -1,7 +1,9 @@
-import sqlite3
-from flask import Flask, redirect, render_template, request, session, abort, flash
-from datetime import datetime
 import secrets
+import sqlite3
+from datetime import datetime
+
+from flask import Flask, redirect, render_template, request, session, abort, flash
+
 import config
 import users
 import recipes
@@ -47,7 +49,8 @@ def read_recipe_form():
     diets = request.form.getlist("diet")
 
     filled = {"dish_name": name, "dish_type": dish_type, "diet": diets,
-              "ingredients": ingredients, "instructions": instructions, "comment": comment, "grade": grade}
+              "ingredients": ingredients, "instructions": instructions,
+              "comment": comment, "grade": grade}
 
     valid = {}
     for title, rows in recipes.get_classes().items():
@@ -75,6 +78,13 @@ def read_recipe_form():
     values = (name, ingredients, instructions, comment, int(grade), class_ids)
     return values, filled, None
 
+def weighted_average(rated_recipes):
+    votes = sum(r["rating_count"] for r in rated_recipes)
+    if not votes:
+        return None
+    total = sum(r["avg_rating"] * r["rating_count"] for r in rated_recipes)
+    return round(total / votes, 1)
+
 def age_text(days):
     if days < 1:
         return "alle vuorokausi"
@@ -90,18 +100,17 @@ def age_text(days):
     return " ".join(parts)
 
 @app.errorhandler(403)
-def forbidden(e):
-    return render_template(
-        "error.html",
-        message="Toiminto estettiin. Jos olet kirjautunut, kirjaudu ulos ja takaisin sisään ja yritä uudelleen."
-    ), 403
+def forbidden(_error):
+    message = ("Toiminto estettiin. Jos olet kirjautunut, "
+               "kirjaudu ulos ja takaisin sisään ja yritä uudelleen.")
+    return render_template("error.html", message=message), 403
 
 @app.errorhandler(404)
-def not_found(e):
+def not_found(_error):
     return render_template("error.html", message="Hakemaasi sivua ei löytynyt."), 404
 
 @app.errorhandler(400)
-def bad_request(e):
+def bad_request(_error):
     return render_template("error.html", message="Pyyntö oli virheellinen."), 400
 
 @app.route("/")
@@ -130,27 +139,28 @@ def logout():
 def register():
     if request.method == "GET":
         return render_template("register.html", filled={})
-    
-    if request.method == "POST":
-        username = request.form["username"].strip()
-        if len(username) < 3:
-            flash("VIRHE: tunnuksen on oltava vähintään 3 merkkiä pitkä")
-            return render_template("register.html", filled={"username": username})
-        elif len(username) > 20:
-            flash("VIRHE: tunnuksen on oltava enintään 20 merkkiä pitkä")
-            return render_template("register.html", filled={"username": username})
-        password1 = request.form["password1"]
-        password2 = request.form["password2"]
-        if password1 != password2:
-            flash("VIRHE: salasanat eivät täsmää")
-            return render_template("register.html", filled={"username": username})
-        try:
-            users.create_user(username, password1)
-        except sqlite3.IntegrityError:
-            flash("VIRHE: valitsemasi käyttäjätunnus on jo käytössä")
-            return render_template("register.html", filled={"username": username})
-        flash("Käyttäjä luotu onnistuneesti. Voit nyt kirjautua sisään.")
-        return redirect("/")
+
+    username = request.form["username"].strip()
+    password1 = request.form["password1"]
+    password2 = request.form["password2"]
+    filled = {"username": username}
+
+    if len(username) < 3:
+        flash("VIRHE: tunnuksen on oltava vähintään 3 merkkiä pitkä")
+        return render_template("register.html", filled=filled)
+    if len(username) > 20:
+        flash("VIRHE: tunnuksen on oltava enintään 20 merkkiä pitkä")
+        return render_template("register.html", filled=filled)
+    if password1 != password2:
+        flash("VIRHE: salasanat eivät täsmää")
+        return render_template("register.html", filled=filled)
+    try:
+        users.create_user(username, password1)
+    except sqlite3.IntegrityError:
+        flash("VIRHE: valitsemasi käyttäjätunnus on jo käytössä")
+        return render_template("register.html", filled=filled)
+    flash("Käyttäjä luotu onnistuneesti. Voit nyt kirjautua sisään.")
+    return redirect("/")
 
 @app.route("/user/<int:user_id>")
 def show_user(user_id):
@@ -164,14 +174,14 @@ def show_user(user_id):
 
     all_rated = [r for r in user_recipes if r["rating_count"]]
     all_votes = sum(r["rating_count"] for r in all_rated)
-    overall_avg = round(sum(r["avg_rating"] * r["rating_count"] for r in all_rated) / all_votes, 1) if all_votes else None
+    overall_avg = weighted_average(all_rated)
 
     stats = []
     for dish_type in recipes.get_values("Ruokalaji"):
         items = [r for r in user_recipes if r["dish_type"] == dish_type]
         count = len(items)
-        rated = [r for r in items if r["rating_count"]]          # items, ei user_recipes
-        votes = sum(r["rating_count"] for r in rated)            # rated, ei all_rated
+        rated = [r for r in items if r["rating_count"]]
+        votes = sum(r["rating_count"] for r in rated)
         stats.append({
             "dish_type": dish_type,
             "items": items,
@@ -180,16 +190,15 @@ def show_user(user_id):
             "average": round(sum(r["grade"] for r in items) / count, 1) if count else None,
             "best": max(items, key=lambda r: r["grade"]) if count else None,
             "votes": votes,
-            "community_avg": (round(sum(r["avg_rating"] * r["rating_count"] for r in rated) / votes, 1)
-                            if votes else None),
+            "community_avg": weighted_average(rated),
             "community_best": max(rated, key=lambda r: r["avg_rating"]) if rated else None,
         })
 
     created = datetime.strptime(user["created_at"], "%Y-%m-%d %H:%M:%S").strftime("%d.%m.%Y")
 
     return render_template("user.html", user=user, total=total, stats=stats,
-                        created=created, age=age_text(user["age_days"]),
-                        overall_avg=overall_avg, all_votes=all_votes)
+                           created=created, age=age_text(user["age_days"]),
+                           overall_avg=overall_avg, all_votes=all_votes)
 
 @app.route("/recipes")
 def recipes_page():
@@ -273,7 +282,9 @@ def edit_recipe(recipe_id):
         filled = {"dish_name": recipe["name"],
                   "dish_type": dish[0] if dish else None,
                   "diet": [str(r["id"]) for r in rows if r["title"] == "Ruokavalio"],
-                  "ingredients": recipe["ingredients"], "instructions": recipe["instructions"], "comment": recipe["comment"],
+                  "ingredients": recipe["ingredients"],
+                  "instructions": recipe["instructions"],
+                  "comment": recipe["comment"],
                   "grade": str(recipe["grade"])}
         return render_template("edit_recipe.html", recipe=recipe, filled=filled,
                                classes=recipes.get_classes())
@@ -282,7 +293,8 @@ def edit_recipe(recipe_id):
     values, filled, error = read_recipe_form()
     if error:
         flash(error)
-        return render_template("edit_recipe.html", recipe=recipe, filled=filled, classes=recipes.get_classes())
+        return render_template("edit_recipe.html", recipe=recipe, filled=filled,
+                               classes=recipes.get_classes())
     recipes.update_recipe(recipe_id, *values)
     flash("Resepti päivitetty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
@@ -303,8 +315,10 @@ def search():
     name = request.args.get("name", "").strip()
     author = request.args.get("author", "").strip()
     questionnaire = request.args.get("questionnaire", "").strip()
-    dish_types = [d for d in request.args.getlist("dish_type") if d in recipes.get_values("Ruokalaji")]
-    diets = [d for d in request.args.getlist("diet") if d in recipes.get_values("Ruokavalio")]
+    valid_dish_types = recipes.get_values("Ruokalaji")
+    valid_diets = recipes.get_values("Ruokavalio")
+    dish_types = [d for d in request.args.getlist("dish_type") if d in valid_dish_types]
+    diets = [d for d in request.args.getlist("diet") if d in valid_diets]
     grades = [int(g) for g in request.args.getlist("grade") if g in ("1", "2", "3", "4", "5")]
     user_min = parse_grade(request.args.get("user_min", ""))
     user_max = parse_grade(request.args.get("user_max", ""))

@@ -62,8 +62,9 @@ def get_recipes_by_user(user_id):
     return db.query(BASE_SELECT + " WHERE r.user_id = ? ORDER BY r.name", [user_id])
 
 def update_recipe(recipe_id, name, ingredients, instructions, comment, grade, class_ids):
-    db.execute("UPDATE recipe SET name = ?, ingredients = ?, instructions = ?, comment = ?, grade = ? "
-               "WHERE id = ?", [name, ingredients, instructions, comment, grade, recipe_id])
+    db.execute("UPDATE recipe SET name = ?, ingredients = ?, instructions = ?, "
+               "comment = ?, grade = ? WHERE id = ?",
+               [name, ingredients, instructions, comment, grade, recipe_id])
     db.execute("DELETE FROM recipe_classes WHERE recipe_id = ?", [recipe_id])
     for class_id in class_ids:
         db.execute("INSERT INTO recipe_classes (recipe_id, class_id) VALUES (?, ?)",
