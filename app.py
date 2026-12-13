@@ -369,16 +369,28 @@ def edit_recipe(recipe_id):
     flash("Resepti päivitetty onnistuneesti!")
     return redirect("/recipe/" + str(recipe_id))
 
+def get_return_url(default):
+    """Palauttaa lomakkeen tai osoitteen next-parametrin, jos se on
+    sovelluksen oma osoite. Muuten palautetaan oletusosoite."""
+    url = request.values.get("next", "")
+    if url.startswith("/") and not url.startswith("//") and "\\" not in url:
+        return url
+    return default
+
 @app.route("/delete_recipe/<int:recipe_id>", methods=["GET", "POST"])
 def delete_recipe(recipe_id):
     recipe = get_own_recipe(recipe_id)
+    recipe_url = "/recipe/" + str(recipe_id)
+    return_url = get_return_url(recipe_url)
     if request.method == "GET":
-        return render_template("delete_recipe.html", recipe=recipe)
+        return render_template("delete_recipe.html", recipe=recipe, return_url=return_url)
 
     check_csrf()
     recipes.delete_recipe(recipe_id)
     flash("Resepti poistettu onnistuneesti!")
-    return redirect("/recipes")
+    if return_url == recipe_url:
+        return redirect("/recipes")
+    return redirect(return_url)
 
 def read_search_criteria():
     valid_dish_types = recipes.get_values("Ruokalaji")

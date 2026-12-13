@@ -24,7 +24,7 @@
     </p>
     {% if session["user_id"] == recipe["user_id"] %}
     <a href="/edit_recipe/{{ recipe['id'] }}">Muokkaa</a>
-    <a href="/delete_recipe/{{ recipe['id'] }}">Poista</a>
+    <a href="/delete_recipe/{{ recipe['id'] }}?next={{ request.full_path|urlencode }}">Poista</a>
     {% endif %}
 </div>
 {% else %}
