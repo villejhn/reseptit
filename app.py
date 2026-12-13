@@ -1,10 +1,12 @@
 import math
 import secrets
 import sqlite3
+# import time
 from datetime import datetime
 from urllib.parse import urlencode
 
 from flask import Flask, redirect, render_template, request, session, abort, flash
+# from flask import g
 
 import config
 import users
@@ -14,6 +16,19 @@ app = Flask(__name__)
 app.secret_key = config.secret_key
 
 PAGE_SIZE = 20
+
+# Sivujen latausajan mittaus suuren tietomäärän testausta varten.
+# Ota käyttöön poistamalla kommentit sekä tästä että import-riveiltä.
+#
+# @app.before_request
+# def before_request():
+#     g.start_time = time.time()
+#
+# @app.after_request
+# def after_request(response):
+#     elapsed_time = round(time.time() - g.start_time, 2)
+#     print("elapsed time:", elapsed_time, "s")
+#     return response
 
 def require_login():
     if "user_id" not in session:

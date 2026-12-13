@@ -60,7 +60,8 @@ def get_all_recipes(page, page_size):
     return db.query(sql, [page_size, page_size * (page - 1)])
 
 def recipe_count_by_type(dish_type):
-    sql = "SELECT COUNT(*) FROM recipe r WHERE " + _has_class("Ruokalaji", 1)
+    sql = ("SELECT COUNT(*) FROM recipe_classes rc JOIN classes c ON c.id = rc.class_id "
+           "WHERE c.title = 'Ruokalaji' AND c.value = ?")
     return db.query(sql, [dish_type])[0][0]
 
 def get_recipes_by_type(dish_type, page, page_size):

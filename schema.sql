@@ -44,6 +44,12 @@ CREATE TABLE ratings (
     UNIQUE (recipe_id, user_id)
 );
 
+CREATE INDEX idx_ratings_recipe ON ratings (recipe_id, grade);
+CREATE INDEX idx_comments_recipe ON comments (recipe_id);
+CREATE INDEX idx_recipe_user ON recipe (user_id);
+CREATE INDEX idx_recipe_name ON recipe (name);
+CREATE INDEX idx_recipe_classes_class ON recipe_classes (class_id);
+
 INSERT INTO classes (title, value) VALUES
     ('Ruokalaji', 'Alkuruoka'),
     ('Ruokalaji', 'Pääruoka'),
